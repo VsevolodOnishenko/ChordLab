@@ -51,6 +51,20 @@ func spelling(tonic: PitchClass, mode: ScaleMode) {
     #expect(functions == [.tonic, .subdominant, .tonic, .subdominant, .dominant, .tonic, .dominant])
 }
 
+@Test("Transitions from each role in C major", arguments: [
+    // From I (home): to ii, iii, IV, V, vi, vii°.
+    (0, [TransitionStrength.strong, .weak, .strong, .strong, .weak, .strong]),
+    // From ii (walk): to I, iii, IV, V, vi, vii°.
+    (1, [.possible, .possible, .weak, .strong, .possible, .strong]),
+    // From V (tension): to I, ii, iii, IV, vi, vii°.
+    (4, [.strong, .possible, .strong, .possible, .strong, .weak]),
+])
+func transitions(fromIndex: Int, expected: [TransitionStrength]) {
+    let chords = Key(tonic: .c, mode: .major).diatonicChords
+    let others = chords.filter { $0.degree != fromIndex + 1 }
+    #expect(others.map { chords[fromIndex].transition(to: $0) } == expected)
+}
+
 @Test func transposeWrapsAround() {
     #expect(PitchClass.b.transposed(by: 1) == .c)
     #expect(PitchClass.c.transposed(by: -1) == .b)

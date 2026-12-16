@@ -26,6 +26,16 @@ public enum HarmonicFunction: Sendable {
     case tonic, subdominant, dominant
 }
 
+/// How naturally one chord leads to the next.
+public enum TransitionStrength: Sendable {
+    /// Moves along home → walk → tension → home, or leaves home either way.
+    case strong
+    /// Works, but steps back: walk → home or tension → walk.
+    case possible
+    /// Stays in the same role, so nothing moves.
+    case weak
+}
+
 /// The quality of a triad.
 public enum ChordQuality: Sendable {
     case major, minor, diminished
@@ -154,6 +164,15 @@ public struct DiatonicChord: Hashable, Identifiable, Sendable {
         case 1, 3, 6: .tonic
         case 2, 4: .subdominant
         default: .dominant
+        }
+    }
+
+    /// How naturally this chord leads to `next`, judged by their roles.
+    public func transition(to next: DiatonicChord) -> TransitionStrength {
+        switch (function, next.function) {
+        case (.tonic, .subdominant), (.tonic, .dominant), (.subdominant, .dominant), (.dominant, .tonic): .strong
+        case (.subdominant, .tonic), (.dominant, .subdominant): .possible
+        default: .weak
         }
     }
 }

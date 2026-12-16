@@ -13,6 +13,7 @@ struct KeyView: View {
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
         let chords = key.diatonicChords
+        let selected = chords.first { $0.degree == selectedDegree }
 
         NavigationStack {
             ScrollView {
@@ -33,14 +34,18 @@ struct KeyView: View {
                         .pickerStyle(.segmented)
                     }
 
-                    KeyboardView(chord: chords.first { $0.degree == selectedDegree })
+                    KeyboardView(chord: selected)
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
                         ForEach(chords) { chord in
                             Button {
                                 select(chord)
                             } label: {
-                                ChordCard(chord: chord, isSelected: chord.degree == selectedDegree)
+                                ChordCard(
+                                    chord: chord,
+                                    isSelected: chord == selected,
+                                    transition: chord == selected ? nil : selected?.transition(to: chord)
+                                )
                             }
                             .buttonStyle(.plain)
                         }

@@ -5,6 +5,8 @@ import SwiftUI
 struct ChordCard: View {
     let chord: DiatonicChord
     let isSelected: Bool
+    /// How this chord follows the selected one; `nil` when nothing else is selected.
+    let transition: TransitionStrength?
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -24,6 +26,15 @@ struct ChordCard: View {
             .font(.subheadline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            Image(systemName: transition?.symbol ?? "circle")
+                .font(.title2)
+                .foregroundStyle(transition?.color ?? .clear)
+                .opacity(transition == nil ? 0 : 1)
+                .accessibilityLabel(transition?.title ?? "")
+                // The checkmark symbol adds .isSelected on its own; only the outlined card is selected.
+                .accessibilityRemoveTraits(.isSelected)
+        }
         .padding()
         .background(.fill.tertiary, in: .rect(cornerRadius: 12))
         .overlay {
