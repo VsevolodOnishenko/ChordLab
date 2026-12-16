@@ -5,6 +5,7 @@ import SwiftUI
 struct KeyView: View {
     @AppStorage("tonic") private var tonic = PitchClass.c
     @AppStorage("mode") private var mode = ScaleMode.major
+    @AppStorage("playsChordOnTap") private var playsChordOnTap = true
     // Not observable: @State only keeps one player alive for the view's lifetime.
     @State private var player = ChordPlayer()
     /// The degree, not the chord, so switching keys keeps the same step selected.
@@ -69,7 +70,7 @@ struct KeyView: View {
 
     private func select(_ chord: DiatonicChord) {
         selectedDegree = chord.degree
-        player.play(chord)
+        if playsChordOnTap { player.play(chord) }
     }
 }
 

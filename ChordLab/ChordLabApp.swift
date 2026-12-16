@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct ChordLabApp: App {
+    @AppStorage("theme") private var theme = AppTheme.system
+
     var body: some Scene {
         WindowGroup {
             TabView {
@@ -12,6 +14,7 @@ struct ChordLabApp: App {
                 SettingsView()
                     .tabItem { Label("Настройки", systemImage: "gearshape") }
             }
+            .preferredColorScheme(theme.colorScheme)
         }
     }
 }
