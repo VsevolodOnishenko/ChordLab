@@ -4,6 +4,7 @@ import SwiftUI
 /// One chord of the key: degree, name, notes and role.
 struct ChordCard: View {
     let chord: DiatonicChord
+    let isSelected: Bool
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -25,6 +26,11 @@ struct ChordCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(.fill.tertiary, in: .rect(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(.tint, lineWidth: isSelected ? 3 : 0)
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -7,8 +7,12 @@ struct KeyView: View {
     @AppStorage("mode") private var mode = ScaleMode.major
     // Not observable: @State only keeps one player alive for the view's lifetime.
     @State private var player = ChordPlayer()
+    /// The degree, not the chord, so switching keys keeps the same step selected.
+    @State private var selectedDegree: Int?
 
     var body: some View {
+        let chords = Key(tonic: tonic, mode: mode).diatonicChords
+
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading) {
@@ -27,12 +31,14 @@ struct KeyView: View {
                         .pickerStyle(.segmented)
                     }
 
+                    KeyboardView(chord: chords.first { $0.degree == selectedDegree })
+
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
-                        ForEach(Key(tonic: tonic, mode: mode).diatonicChords) { chord in
+                        ForEach(chords) { chord in
                             Button {
-                                player.play(chord)
+                                select(chord)
                             } label: {
-                                ChordCard(chord: chord)
+                                ChordCard(chord: chord, isSelected: chord.degree == selectedDegree)
                             }
                             .buttonStyle(.plain)
                         }
@@ -42,6 +48,11 @@ struct KeyView: View {
             }
             .navigationTitle("\(tonic.name) \(mode.title)")
         }
+    }
+
+    private func select(_ chord: DiatonicChord) {
+        selectedDegree = chord.degree
+        player.play(chord)
     }
 }
 
