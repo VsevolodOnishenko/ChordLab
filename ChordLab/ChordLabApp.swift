@@ -4,7 +4,14 @@ import SwiftUI
 struct ChordLabApp: App {
     var body: some Scene {
         WindowGroup {
-            KeyView()
+            TabView {
+                KeyView()
+                    .tabItem { Label("Аккорды", systemImage: "pianokeys") }
+                TunerView()
+                    .tabItem { Label("Тюнер", systemImage: "tuningfork") }
+                SettingsView()
+                    .tabItem { Label("Настройки", systemImage: "gearshape") }
+            }
         }
     }
 }
