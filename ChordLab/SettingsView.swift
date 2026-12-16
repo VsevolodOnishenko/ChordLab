@@ -25,6 +25,7 @@ enum AppTheme: String, CaseIterable {
 struct SettingsView: View {
     @AppStorage("theme") private var theme = AppTheme.system
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
+    @AppStorage("referenceA4") private var referenceA4 = 440
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,10 @@ struct SettingsView: View {
                 .listRowBackground(Color.studioCard)
                 Section("Звук") {
                     Toggle("Проигрывать аккорд при нажатии", isOn: $playsChordOnTap)
+                }
+                .listRowBackground(Color.studioCard)
+                Section("Тюнер") {
+                    Stepper("Ля первой октавы: \(referenceA4) Гц", value: $referenceA4, in: 430...450)
                 }
                 .listRowBackground(Color.studioCard)
             }
