@@ -2,12 +2,6 @@
 public enum PitchClass: Int, CaseIterable, Sendable {
     case c, cSharp, d, dSharp, e, f, fSharp, g, gSharp, a, aSharp, b
 
-    /// The note name, spelled with sharps.
-    // shortcut: always sharps, so F major shows A# instead of Bb; add flat spelling when keys need it.
-    public var name: String {
-        ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][rawValue]
-    }
-
     /// The pitch class the given number of semitones above this one.
     public func transposed(by semitones: Int) -> PitchClass {
         PitchClass(rawValue: (rawValue + semitones % 12 + 12) % 12)!
@@ -57,9 +51,36 @@ public struct Key: Hashable, Sendable {
         return notes
     }
 
+    /// The scale spelled with each letter A–G once, such as `F G A Bb C D E`.
+    ///
+    /// Of the possible tonic spellings, the one with fewer accidentals wins;
+    /// a tie goes to sharps, so the keys are F# major and D# minor.
+    public var noteNames: [String] {
+        let naturals = [0, 2, 4, 5, 7, 9, 11] // C D E F G A B
+        let scale = scale
+        // For each tonic letter: (letter, accidental) per note; accidental -1 is a flat, +1 a sharp.
+        let spellings = (0..<7).map { tonicLetter in
+            scale.enumerated().map { index, note in
+                let letter = (tonicLetter + index) % 7
+                return (letter: letter, accidental: (note.rawValue - naturals[letter] + 18) % 12 - 6)
+            }
+        }
+        .filter { abs($0[0].accidental) <= 1 }
+        let best = spellings.min { a, b in
+            let (countA, countB) = (a.map { abs($0.accidental) }.reduce(0, +), b.map { abs($0.accidental) }.reduce(0, +))
+            return countA != countB ? countA < countB : a[0].accidental > b[0].accidental
+        }!
+        return best.map { letter, accidental in
+            ["C", "D", "E", "F", "G", "A", "B"][letter]
+                + String(repeating: "#", count: max(accidental, 0))
+                + String(repeating: "b", count: max(-accidental, 0))
+        }
+    }
+
     /// The seven triads built on the scale notes, in degree order.
     public var diatonicChords: [DiatonicChord] {
         let scale = scale
+        let names = noteNames
         return (0..<7).map { index in
             let root = scale[index]
             let third = scale[(index + 2) % 7]
@@ -69,7 +90,12 @@ public struct Key: Hashable, Sendable {
             case (3, 7): .minor
             default: .diminished
             }
-            return DiatonicChord(degree: index + 1, notes: [root, third, fifth], quality: quality)
+            return DiatonicChord(
+                degree: index + 1,
+                notes: [root, third, fifth],
+                noteNames: [names[index], names[(index + 2) % 7], names[(index + 4) % 7]],
+                quality: quality
+            )
         }
     }
 
@@ -86,6 +112,8 @@ public struct DiatonicChord: Hashable, Identifiable, Sendable {
     public let degree: Int
     /// Root, third and fifth.
     public let notes: [PitchClass]
+    /// Root, third and fifth, spelled as in the key.
+    public let noteNames: [String]
     public let quality: ChordQuality
 
     /// The root note.
@@ -101,12 +129,12 @@ public struct DiatonicChord: Hashable, Identifiable, Sendable {
         return result
     }
 
-    /// The chord symbol, such as `F#m` or `D#dim`.
+    /// The chord symbol, such as `F#m` or `Bb`.
     public var name: String {
         switch quality {
-        case .major: root.name
-        case .minor: root.name + "m"
-        case .diminished: root.name + "dim"
+        case .major: noteNames[0]
+        case .minor: noteNames[0] + "m"
+        case .diminished: noteNames[0] + "dim"
         }
     }
 

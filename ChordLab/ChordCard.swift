@@ -13,7 +13,7 @@ struct ChordCard: View {
             Text(chord.name)
                 .font(.title)
                 .bold()
-            Text(chord.notes.map(\.name).joined(separator: " "))
+            Text(chord.noteNames.joined(separator: " "))
                 .foregroundStyle(.secondary)
             Label {
                 Text(chord.function.title)

@@ -6,6 +6,11 @@ import ChordLabCore
     (Key(tonic: .e, mode: .major), "E F#m G#m A B C#m D#dim"),
     (Key(tonic: .a, mode: .minor), "Am Bdim C Dm Em F G"),
     (Key(tonic: .e, mode: .minor), "Em F#dim G Am Bm C D"),
+    (Key(tonic: .f, mode: .major), "F Gm Am Bb C Dm Edim"),
+    (Key(tonic: .c, mode: .minor), "Cm Ddim Eb Fm Gm Ab Bb"),
+    (Key(tonic: .cSharp, mode: .major), "Db Ebm Fm Gb Ab Bbm Cdim"),
+    (Key(tonic: .fSharp, mode: .major), "F# G#m A#m B C# D#m E#dim"),
+    (Key(tonic: .dSharp, mode: .minor), "D#m E#dim F# G#m A#m B C#"),
 ])
 func chordNames(key: Key, expected: String) {
     #expect(key.diatonicChords.map(\.name).joined(separator: " ") == expected)
@@ -18,8 +23,15 @@ func chordNames(key: Key, expected: String) {
 func romanNumerals(mode: ScaleMode, expected: String) {
     for tonic in PitchClass.allCases {
         let numerals = Key(tonic: tonic, mode: mode).diatonicChords.map(\.romanNumeral)
-        #expect(numerals.joined(separator: " ") == expected, "tonic \(tonic.name)")
+        #expect(numerals.joined(separator: " ") == expected, "tonic \(tonic)")
     }
+}
+
+@Test("Every key uses each letter once, with single accidentals", arguments: PitchClass.allCases, ScaleMode.allCases)
+func spelling(tonic: PitchClass, mode: ScaleMode) {
+    let names = Key(tonic: tonic, mode: mode).noteNames
+    #expect(Set(names.map(\.first)).count == 7)
+    #expect(names.allSatisfy { $0.count <= 2 })
 }
 
 @Test func chordNotesAreRootThirdFifth() {

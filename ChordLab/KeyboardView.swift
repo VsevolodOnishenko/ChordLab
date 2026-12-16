@@ -34,7 +34,7 @@ struct KeyboardView: View {
         .frame(height: 120)
         .accessibilityElement()
         .accessibilityLabel("Клавиатура")
-        .accessibilityValue(chord.map { $0.notes.map(\.name).joined(separator: " ") } ?? "Аккорд не выбран")
+        .accessibilityValue(chord.map { $0.noteNames.joined(separator: " ") } ?? "Аккорд не выбран")
     }
 
     private func isBlack(_ note: Int) -> Bool {

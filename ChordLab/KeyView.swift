@@ -11,7 +11,8 @@ struct KeyView: View {
     @State private var selectedDegree: Int?
 
     var body: some View {
-        let chords = Key(tonic: tonic, mode: mode).diatonicChords
+        let key = Key(tonic: tonic, mode: mode)
+        let chords = key.diatonicChords
 
         NavigationStack {
             ScrollView {
@@ -19,7 +20,8 @@ struct KeyView: View {
                     HStack {
                         Picker("Тоника", selection: $tonic) {
                             ForEach(PitchClass.allCases, id: \.self) { note in
-                                Text(note.name)
+                                // The tonic as this mode spells it: Db major, but C# minor.
+                                Text(Key(tonic: note, mode: mode).noteNames[0])
                             }
                         }
 
@@ -46,7 +48,7 @@ struct KeyView: View {
                 }
                 .padding()
             }
-            .navigationTitle("\(tonic.name) \(mode.title)")
+            .navigationTitle("\(key.noteNames[0]) \(mode.title)")
         }
     }
 
