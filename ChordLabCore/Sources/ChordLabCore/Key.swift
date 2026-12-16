@@ -52,6 +52,14 @@ public struct Key: Hashable, Sendable {
         self.mode = mode
     }
 
+    /// The key with the same notes and chords: C major ↔ A minor.
+    public var relative: Key {
+        switch mode {
+        case .major: Key(tonic: tonic.transposed(by: 9), mode: .minor)
+        case .minor: Key(tonic: tonic.transposed(by: 3), mode: .major)
+        }
+    }
+
     /// The seven notes of the scale, starting from the tonic.
     public var scale: [PitchClass] {
         var notes = [tonic]

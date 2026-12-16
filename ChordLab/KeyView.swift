@@ -54,6 +54,16 @@ struct KeyView: View {
                 .padding()
             }
             .navigationTitle("\(key.noteNames[0]) \(mode.title)")
+            .toolbar {
+                let relative = key.relative
+                Button("\(relative.noteNames[0]) \(relative.mode.title)") {
+                    // Both keys share chords, so keep the same chord selected, found by name.
+                    let name = selected?.name
+                    tonic = relative.tonic
+                    mode = relative.mode
+                    selectedDegree = relative.diatonicChords.first { $0.name == name }?.degree
+                }
+            }
         }
     }
 
