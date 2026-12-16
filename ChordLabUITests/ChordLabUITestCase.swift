@@ -57,13 +57,17 @@ class ChordLabUITestCase: XCTestCase {
         XCTAssertTrue(app.navigationBars["C major"].waitForExistence(timeout: 3))
     }
 
-    /// Sets theme to System and A4 to 440 Hz through the UI.
+    /// Sets theme to System, instrument to Piano and A4 to 440 Hz through the UI.
     func restoreSettings() {
         if app.state == .notRunning { launch() }
         tab("Settings").tap()
         if !app.buttons["Theme, System"].exists {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Theme, '")).firstMatch.tap()
             app.buttons["System"].tap()
+        }
+        if !app.buttons["Instrument, Piano"].exists {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Instrument, '")).firstMatch.tap()
+            app.buttons["Piano"].tap()
         }
         let a4 = app.steppers.firstMatch
         for _ in 0..<20 {
