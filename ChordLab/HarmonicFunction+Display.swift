@@ -13,9 +13,9 @@ extension HarmonicFunction {
 
     var color: Color {
         switch self {
-        case .tonic: .green
-        case .subdominant: .blue
-        case .dominant: .orange
+        case .tonic: .functionTonic
+        case .subdominant: .functionSubdominant
+        case .dominant: .functionDominant
         }
     }
 }

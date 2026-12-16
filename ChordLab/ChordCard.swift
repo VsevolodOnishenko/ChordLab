@@ -11,12 +11,13 @@ struct ChordCard: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(chord.romanNumeral)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.studioSecondaryText)
             Text(chord.name)
                 .font(.title)
                 .bold()
+                .foregroundStyle(Color.studioText)
             Text(chord.noteNames.joined(separator: " "))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.studioSecondaryText)
             Label {
                 Text(chord.function.title)
             } icon: {
@@ -24,6 +25,7 @@ struct ChordCard: View {
                     .foregroundStyle(chord.function.color)
             }
             .font(.subheadline)
+            .foregroundStyle(Color.studioText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topTrailing) {
@@ -36,10 +38,10 @@ struct ChordCard: View {
                 .accessibilityRemoveTraits(.isSelected)
         }
         .padding()
-        .background(.fill.tertiary, in: .rect(cornerRadius: 12))
+        .background(Color.studioCard, in: .rect(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
-                .stroke(.tint, lineWidth: isSelected ? 3 : 0)
+                .stroke(isSelected ? Color.studioAccent : .studioLine, lineWidth: isSelected ? 3 : 0.5)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

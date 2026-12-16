@@ -36,10 +36,14 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .listRowBackground(Color.studioCard)
                 Section("Звук") {
                     Toggle("Проигрывать аккорд при нажатии", isOn: $playsChordOnTap)
                 }
+                .listRowBackground(Color.studioCard)
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.studioBackground)
             .navigationTitle("Настройки")
         }
     }

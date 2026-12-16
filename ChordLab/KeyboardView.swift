@@ -19,8 +19,8 @@ struct KeyboardView: View {
                 let rect = CGRect(x: CGFloat(index) * whiteWidth, y: 0, width: whiteWidth, height: size.height)
                     .insetBy(dx: 1, dy: 0)
                 let key = Path(roundedRect: rect, cornerRadius: 4)
-                context.fill(key, with: .color(highlighted.contains(note) ? .accentColor : .white))
-                context.stroke(key, with: .color(.gray))
+                context.fill(key, with: .color(highlighted.contains(note) ? .studioKeyHighlight : .studioWhiteKey))
+                context.stroke(key, with: .color(.studioLine))
             }
 
             // A black key sits on the border after each white key that has a sharp.
@@ -28,7 +28,7 @@ struct KeyboardView: View {
                 let rect = CGRect(x: CGFloat(index + 1) * whiteWidth - whiteWidth * 0.3, y: 0,
                                   width: whiteWidth * 0.6, height: size.height * 0.6)
                 context.fill(Path(roundedRect: rect, cornerRadius: 3),
-                             with: .color(highlighted.contains(note + 1) ? .accentColor : .black))
+                             with: .color(highlighted.contains(note + 1) ? .studioKeyHighlight : .studioBlackKey))
             }
         }
         .frame(height: 120)

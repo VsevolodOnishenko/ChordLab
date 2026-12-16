@@ -54,6 +54,7 @@ struct KeyView: View {
                 }
                 .padding()
             }
+            .background(Color.studioBackground)
             .navigationTitle("\(key.noteNames[0]) \(mode.title)")
             .toolbar {
                 let relative = key.relative

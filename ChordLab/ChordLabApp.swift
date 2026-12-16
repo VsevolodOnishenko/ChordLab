@@ -14,6 +14,7 @@ struct ChordLabApp: App {
                 SettingsView()
                     .tabItem { Label("Настройки", systemImage: "gearshape") }
             }
+            .tint(.studioAccent)
             .preferredColorScheme(theme.colorScheme)
         }
     }
