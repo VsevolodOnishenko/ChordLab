@@ -5,9 +5,9 @@ extension HarmonicFunction {
     /// The role in plain words: home, walk, tension.
     var title: String {
         switch self {
-        case .tonic: "Дом"
-        case .subdominant: "Прогулка"
-        case .dominant: "Напряжение"
+        case .tonic: String(localized: "Tonic")
+        case .subdominant: String(localized: "Subdominant")
+        case .dominant: String(localized: "Dominant")
         }
     }
 

@@ -18,11 +18,11 @@ struct TunerView: View {
             Group {
                 if listener.access == .denied {
                     ContentUnavailableView {
-                        Label("Нет доступа к микрофону", systemImage: "mic.slash")
+                        Label("No Microphone Access", systemImage: "mic.slash")
                     } description: {
-                        Text("Разрешите доступ в Настройках iOS, чтобы настраивать инструмент.")
+                        Text("Allow access in iOS Settings to tune your instrument.")
                     } actions: {
-                        Button("Открыть настройки") {
+                        Button("Open Settings") {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 openURL(url)
                             }
@@ -34,7 +34,7 @@ struct TunerView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.studioBackground)
-            .navigationTitle("Тюнер")
+            .navigationTitle("Tuner")
         }
         .onAppear { Task { await listener.start() } }
         .onDisappear { listener.stop() }
@@ -58,11 +58,11 @@ struct TunerView: View {
                 .foregroundStyle(reading == nil ? Color.studioSecondaryText : Color.studioText)
                 if let reading, let frequency = listener.frequency {
                     Text(Self.centsText(reading.cents)).font(.title2.monospacedDigit())
-                    Text("\(frequency.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "ru_RU")))) Гц")
+                    Text("\(frequency.formatted(.number.precision(.fractionLength(1)))) Hz")
                         .font(.subheadline)
                         .foregroundStyle(Color.studioSecondaryText)
                 } else {
-                    Text("Сыграйте ноту").font(.title2).foregroundStyle(Color.studioSecondaryText)
+                    Text("Play a note").font(.title2).foregroundStyle(Color.studioSecondaryText)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -72,13 +72,13 @@ struct TunerView: View {
                 scale(cents: cents, color: isInTune ? .functionTonic : .studioAccent)
                     .opacity(reading == nil ? 0.3 : 1)
                     .animation(.smooth, value: cents)
-                Text(isInTune ? "Точно" : " ")
+                (isInTune ? Text("In tune") : Text(verbatim: " "))
                     .font(.headline)
                     .foregroundStyle(Color.functionTonic)
             }
             .accessibilityHidden(true)
             Spacer()
-            Text("A4 = \(referenceA4) Гц")
+            Text("A4 = \(referenceA4) Hz")
                 .font(.footnote)
                 .foregroundStyle(Color.studioSecondaryText)
         }
@@ -107,27 +107,14 @@ struct TunerView: View {
         return value > 0 ? "+\(value) ¢" : value < 0 ? "−\(-value) ¢" : "0 ¢"
     }
 
-    /// "1 цент", "2 цента", "12 центов", "21 цент".
-    private static func centsWord(_ n: Int) -> String {
-        let word: String
-        if n % 100 / 10 == 1 {
-            word = "центов"
-        } else {
-            switch n % 10 {
-            case 1: word = "цент"
-            case 2, 3, 4: word = "цента"
-            default: word = "центов"
-            }
-        }
-        return "\(n) \(word)"
-    }
-
     private var spokenText: String {
-        guard let reading else { return "Сыграйте ноту" }
+        guard let reading else { return String(localized: "Play a note") }
         let note = "\(Self.noteNames[reading.pitchClass.rawValue])\(reading.octave)"
         let value = Int(reading.cents.rounded())
-        if abs(reading.cents) <= 5 { return "\(note), точно" }
-        return "\(note), \(value > 0 ? "выше" : "ниже") на \(Self.centsWord(abs(value)))"
+        if abs(reading.cents) <= 5 { return String(localized: "\(note), in tune") }
+        return value > 0
+            ? String(localized: "\(note), \(value) cents sharp")
+            : String(localized: "\(note), \(-value) cents flat")
     }
 }
 

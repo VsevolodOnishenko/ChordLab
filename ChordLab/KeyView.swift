@@ -15,19 +15,21 @@ struct KeyView: View {
         let key = Key(tonic: tonic, mode: mode)
         let chords = key.diatonicChords
         let selected = chords.first { $0.degree == selectedDegree }
+        let title = "\(key.noteNames[0]) \(mode.title)"
+        let relativeTitle = "\(key.relative.noteNames[0]) \(key.relative.mode.title)"
 
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading) {
                     HStack {
-                        Picker("Тоника", selection: $tonic) {
+                        Picker("Tonic note", selection: $tonic) {
                             ForEach(PitchClass.allCases, id: \.self) { note in
                                 // The tonic as this mode spells it: Db major, but C# minor.
                                 Text(Key(tonic: note, mode: mode).noteNames[0])
                             }
                         }
 
-                        Picker("Лад", selection: $mode) {
+                        Picker("Mode", selection: $mode) {
                             ForEach(ScaleMode.allCases, id: \.self) { mode in
                                 Text(mode.title)
                             }
@@ -55,10 +57,10 @@ struct KeyView: View {
                 .padding()
             }
             .background(Color.studioBackground)
-            .navigationTitle("\(key.noteNames[0]) \(mode.title)")
+            .navigationTitle(title)
             .toolbar {
                 let relative = key.relative
-                Button("\(relative.noteNames[0]) \(relative.mode.title)") {
+                Button(relativeTitle) {
                     // Both keys share chords, so keep the same chord selected, found by name.
                     let name = selected?.name
                     tonic = relative.tonic

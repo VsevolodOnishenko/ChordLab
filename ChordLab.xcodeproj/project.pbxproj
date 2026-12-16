@@ -96,6 +96,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ru,
 				Base,
 			);
 			mainGroup = A10000000000000000000004;
@@ -175,7 +176,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ChordLab;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ChordLab слушает инструмент, чтобы показать, насколько точно он настроен.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ChordLab listens to your instrument to show how well it’s tuned.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -201,7 +202,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ChordLab;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ChordLab слушает инструмент, чтобы показать, насколько точно он настроен.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ChordLab listens to your instrument to show how well it’s tuned.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

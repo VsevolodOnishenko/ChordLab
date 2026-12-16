@@ -6,9 +6,9 @@ enum AppTheme: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .system: "Как в системе"
-        case .light: "Светлая"
-        case .dark: "Тёмная"
+        case .system: String(localized: "System")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
         }
     }
 
@@ -26,30 +26,53 @@ struct SettingsView: View {
     @AppStorage("theme") private var theme = AppTheme.system
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
     @AppStorage("referenceA4") private var referenceA4 = 440
+    @Environment(\.openURL) private var openURL
+
+    /// The app's current language, named in itself: English, Русский.
+    private var languageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let locale = Locale(identifier: code)
+        return locale.localizedString(forLanguageCode: code)?.capitalized(with: locale) ?? code
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Оформление") {
-                    Picker("Тема", selection: $theme) {
+                Section("Appearance") {
+                    Picker("Theme", selection: $theme) {
                         ForEach(AppTheme.allCases, id: \.self) { theme in
                             Text(theme.title)
                         }
                     }
                 }
                 .listRowBackground(Color.studioCard)
-                Section("Звук") {
-                    Toggle("Проигрывать аккорд при нажатии", isOn: $playsChordOnTap)
+                Section("Sound") {
+                    Toggle("Play chord on tap", isOn: $playsChordOnTap)
                 }
                 .listRowBackground(Color.studioCard)
-                Section("Тюнер") {
-                    Stepper("Ля первой октавы: \(referenceA4) Гц", value: $referenceA4, in: 430...450)
+                Section("Tuner") {
+                    Stepper("A4: \(referenceA4) Hz", value: $referenceA4, in: 430...450)
+                }
+                .listRowBackground(Color.studioCard)
+                Section {
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(url)
+                        }
+                    } label: {
+                        LabeledContent("Language", value: languageName)
+                    }
+                    .tint(.studioText)
+                } header: {
+                    Text("Language")
+                } footer: {
+                    Text("Opens ChordLab in iOS Settings.")
                 }
                 .listRowBackground(Color.studioCard)
             }
             .scrollContentBackground(.hidden)
             .background(Color.studioBackground)
-            .navigationTitle("Настройки")
+            .navigationTitle("Settings")
         }
     }
 }

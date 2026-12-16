@@ -4,9 +4,9 @@ import SwiftUI
 extension TransitionStrength {
     var title: String {
         switch self {
-        case .strong: "Естественный переход"
-        case .possible: "Возможный переход"
-        case .weak: "Слабый переход"
+        case .strong: String(localized: "Natural transition")
+        case .possible: String(localized: "Possible transition")
+        case .weak: String(localized: "Weak transition")
         }
     }
 

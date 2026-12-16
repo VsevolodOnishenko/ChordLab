@@ -8,11 +8,11 @@ struct ChordLabApp: App {
         WindowGroup {
             TabView {
                 KeyView()
-                    .tabItem { Label("Аккорды", systemImage: "pianokeys") }
+                    .tabItem { Label("Chords", systemImage: "pianokeys") }
                 TunerView()
-                    .tabItem { Label("Тюнер", systemImage: "tuningfork") }
+                    .tabItem { Label("Tuner", systemImage: "tuningfork") }
                 SettingsView()
-                    .tabItem { Label("Настройки", systemImage: "gearshape") }
+                    .tabItem { Label("Settings", systemImage: "gearshape") }
             }
             .tint(.studioAccent)
             .preferredColorScheme(theme.colorScheme)

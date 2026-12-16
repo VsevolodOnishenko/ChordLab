@@ -1,0 +1,22 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChordLab listens to your instrument to show how well it’s tuned."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChordLab слушает инструмент, чтобы показать, насколько точно он настроен."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
