@@ -15,18 +15,26 @@ final class ChordPlayer {
         try? AVAudioSession.sharedInstance().setCategory(.playback)
     }
 
-    /// Stops the previous chord and plays this one for 1.5 seconds.
-    func play(_ chord: DiatonicChord) {
+    /// Stops the previous sound and plays these notes for 1.5 seconds, together or strummed from the lowest.
+    func play(notes: [Int], strum: Bool) {
         if !engine.isRunning {
             // shortcut: if the engine cannot start, the tap is silent; show an error once sound matters more.
             try? engine.start()
         }
         release()
-        soundingNotes = chord.midiNotes.map(UInt8.init)
-        for note in soundingNotes {
-            sampler.startNote(note, withVelocity: 90, onChannel: 0)
+        soundingNotes = notes.map(UInt8.init)
+        let sounding = soundingNotes
+        if !strum {
+            for note in sounding { sampler.startNote(note, withVelocity: 90, onChannel: 0) }
         }
         releaseTask = Task {
+            if strum {
+                for note in sounding {
+                    sampler.startNote(note, withVelocity: 90, onChannel: 0)
+                    try? await Task.sleep(for: .milliseconds(30))
+                    guard !Task.isCancelled else { return }
+                }
+            }
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
             release()

@@ -115,6 +115,16 @@
         }
       }
     },
+    "%@, %lld of %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld из %3$lld"
+          }
+        }
+      }
+    },
     "%@, in tune": {
       "localizations": {
         "ru": {
@@ -195,12 +205,42 @@
         }
       }
     },
+    "Fretboard": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гриф"
+          }
+        }
+      }
+    },
+    "Guitar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гитара"
+          }
+        }
+      }
+    },
     "In tune": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Точно"
+          }
+        }
+      }
+    },
+    "Instrument": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инструмент"
           }
         }
       }
@@ -235,6 +275,26 @@
         }
       }
     },
+    "major": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мажор"
+          }
+        }
+      }
+    },
+    "minor": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "минор"
+          }
+        }
+      }
+    },
     "Mode": {
       "localizations": {
         "ru": {
@@ -255,12 +315,12 @@
         }
       }
     },
-    "No Microphone Access": {
+    "Next fingering": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет доступа к микрофону"
+            "value": "Следующая аппликатура"
           }
         }
       }
@@ -271,6 +331,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аккорд не выбран"
+          }
+        }
+      }
+    },
+    "No Microphone Access": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет доступа к микрофону"
           }
         }
       }
@@ -291,6 +361,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Откроется ChordLab в Настройках iOS."
+          }
+        }
+      }
+    },
+    "Piano": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пианино"
           }
         }
       }
@@ -321,6 +401,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Возможный переход"
+          }
+        }
+      }
+    },
+    "Previous fingering": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущая аппликатура"
           }
         }
       }
@@ -417,26 +507,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Слабый переход"
-          }
-        }
-      }
-    },
-    "major": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "мажор"
-          }
-        }
-      }
-    },
-    "minor": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "минор"
           }
         }
       }

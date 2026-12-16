@@ -5,6 +5,7 @@ import SwiftUI
 struct KeyView: View {
     @AppStorage("tonic") private var tonic = PitchClass.c
     @AppStorage("mode") private var mode = ScaleMode.major
+    @AppStorage("instrument") private var instrument = Instrument.piano
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
     // Not observable: @State only keeps one player alive for the view's lifetime.
     @State private var player = ChordPlayer()
@@ -12,6 +13,8 @@ struct KeyView: View {
     @State private var selectedDegree: Int?
     /// `nil` shows the triad.
     @State private var selectedVariant: ChordVariant?
+    /// Which of the chord's guitar fingerings is shown.
+    @State private var fingeringIndex = 0
 
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
@@ -21,6 +24,7 @@ struct KeyView: View {
         let selected = triad.flatMap { triad in
             key.variants(of: triad).first { $0.variant == selectedVariant } ?? triad
         }
+        let fingerings = instrument == .guitar ? selected?.guitarFingerings ?? [] : []
         let title = "\(key.noteNames[0]) \(mode.title)"
         let relativeTitle = "\(key.relative.noteNames[0]) \(key.relative.mode.title)"
 
@@ -43,7 +47,15 @@ struct KeyView: View {
                         .pickerStyle(.segmented)
                     }
 
-                    KeyboardView(chord: selected)
+                    switch instrument {
+                    case .piano:
+                        KeyboardView(chord: selected)
+                    case .guitar:
+                        FretboardView(fingerings: fingerings, index: fingeringIndex) { index in
+                            fingeringIndex = index
+                            if playsChordOnTap { player.play(notes: fingerings[index].midiNotes, strum: true) }
+                        }
+                    }
 
                     // Not lazy: all seven cards and their variant buttons exist for VoiceOver and UI tests.
                     Grid {
@@ -69,6 +81,8 @@ struct KeyView: View {
             }
             .background(Color.studioBackground)
             .navigationTitle(title)
+            // Also covers key changes, which can change the selected chord.
+            .onChange(of: selected) { fingeringIndex = 0 }
             .toolbar {
                 let relative = key.relative
                 Button(relativeTitle) {
@@ -85,7 +99,14 @@ struct KeyView: View {
     private func select(_ chord: DiatonicChord) {
         selectedDegree = chord.degree
         selectedVariant = chord.variant
-        if playsChordOnTap { player.play(chord) }
+        fingeringIndex = 0
+        if playsChordOnTap {
+            if instrument == .guitar, let first = chord.guitarFingerings.first {
+                player.play(notes: first.midiNotes, strum: true)
+            } else {
+                player.play(notes: chord.midiNotes, strum: false)
+            }
+        }
     }
 }
 
