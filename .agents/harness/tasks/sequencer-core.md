@@ -3,7 +3,7 @@
 Ветка: `feature/sequencer-core`
 
 ## Цель
-Пользователь набирает последовательность до 16 аккордов тональности, включая варианты. После каждого аккорда приложение подсказывает, куда двинуться дальше: насколько естественен переход и какое настроение он даёт. Этот шаг — только логика в `ChordLabCore`, экран будет следующей задачей.
+Пользователь набирает последовательность до 8 аккордов тональности, включая варианты. После каждого аккорда приложение подсказывает, куда двинуться дальше: насколько естественен переход и какое настроение он даёт. Этот шаг — только логика в `ChordLabCore`, экран будет следующей задачей.
 
 ## API
 ```swift
@@ -22,7 +22,7 @@ public struct ChordSuggestion: Hashable, Sendable {
 }
 
 public struct Progression: Hashable, Sendable {
-    public static let maxLength = 16
+    public static let maxLength = 8
     public private(set) var key: Key
     public private(set) var chords: [DiatonicChord]
     public init(key: Key)                         // пустая
@@ -62,7 +62,7 @@ public struct Progression: Hashable, Sendable {
 7. Ля минор, после `Am` (i): `Bdim` strong darker, `Dm` strong darker, `Em` strong tension, `G` strong tension, `C` weak brighter, `F` weak brighter.
 8. После варианта (`G7` в до мажоре) подсказки те же, что после `G`.
 9. Пустая прогрессия до мажор → `C Dm Em F G Am Bdim`, без силы и настроения.
-10. Лимит: 16 `append` → `isFull`, `suggestions == []`; 17-й `append` не меняет `chords`.
+10. Лимит: 8 `append` → `isFull`, `suggestions == []`; 9-й `append` не меняет `chords`.
 11. `removeLast` на пустой прогрессии ничего не ломает; `removeAll` очищает.
 12. `changeKey`:
     - до мажор `C G7 Am Fadd9` → соль мажор: `G D7 Em Cadd9`;

@@ -18,9 +18,9 @@ public struct ChordSuggestion: Hashable, Sendable {
     public let mood: ChordMood?
 }
 
-/// Up to 16 chords of one key, with hints for what to play next.
+/// Up to 8 chords of one key, with hints for what to play next.
 public struct Progression: Hashable, Sendable {
-    public static let maxLength = 16
+    public static let maxLength = 8
 
     public private(set) var key: Key
     public private(set) var chords: [DiatonicChord] = []

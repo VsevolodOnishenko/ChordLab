@@ -9,7 +9,7 @@ struct ChordCircleView: View {
     let isEnabled: Bool
     let onSelect: (DiatonicChord) -> Void
 
-    private let buttonSize: CGFloat = 56
+    private let buttonSize: CGFloat = 48
 
     private func point(of chord: DiatonicChord, center: CGPoint, radius: CGFloat) -> CGPoint {
         let angle = Double(chord.degree - 1) / Double(chords.count) * 2 * .pi - .pi / 2
@@ -35,7 +35,7 @@ struct ChordCircleView: View {
                     let isLast = chord.degree == last?.degree
                     Button { onSelect(chord) } label: {
                         Text(chord.name)
-                            .font(.headline)
+                            .font(.subheadline.bold())
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                             .foregroundStyle(isLast ? Color.studioBackground : Color.studioText)
@@ -52,7 +52,7 @@ struct ChordCircleView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 340)
+        .frame(maxWidth: 270)
         .frame(maxWidth: .infinity)
     }
 }

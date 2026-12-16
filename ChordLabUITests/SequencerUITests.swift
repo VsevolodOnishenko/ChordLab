@@ -79,7 +79,7 @@ final class SequencerUITests: ChordLabUITestCase {
 
     // Criterion 5: full progression
     func testFullProgressionDisablesChords() {
-        for _ in 0..<16 { circle("C").tap() }
+        for _ in 0..<8 { circle("C").tap() }
         XCTAssertTrue(app.staticTexts["The progression is full"].waitForExistence(timeout: 3))
         XCTAssertFalse(circle("C").isEnabled)
     }

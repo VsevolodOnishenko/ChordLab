@@ -98,11 +98,11 @@ private func names(_ progression: Progression) -> [String] {
 
 // MARK: - Criterion 10
 
-@Test func progressionStopsAtSixteenChords() throws {
+@Test func progressionStopsAtEightChords() throws {
     let c = try chord("C", in: cMajor)
     let g = try chord("G", in: cMajor)
     var p = Progression(key: cMajor)
-    for _ in 0..<15 { p.append(c) }
+    for _ in 0..<7 { p.append(c) }
     #expect(!p.isFull)
     #expect(!p.suggestions.isEmpty)
 
@@ -112,14 +112,14 @@ private func names(_ progression: Progression) -> [String] {
     #expect(p.suggestions == [])
 
     p.append(g)
-    #expect(p.chords.count == 16)
+    #expect(p.chords.count == 8)
     #expect(p.chords.allSatisfy { $0.name == "C" })
 }
 
 @Test func removingFromFullProgressionFreesASlot() throws {
     let c = try chord("C", in: cMajor)
     var p = Progression(key: cMajor)
-    for _ in 0..<16 { p.append(c) }
+    for _ in 0..<8 { p.append(c) }
     p.removeLast()
     #expect(!p.isFull)
     #expect(p.suggestions.count == 6)

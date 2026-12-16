@@ -1,7 +1,7 @@
 import ChordLabCore
 import SwiftUI
 
-/// Builds a progression of up to 16 chords, with hints for what to play next.
+/// Builds a progression of up to 8 chords, with hints for what to play next.
 struct SequencerView: View {
     @AppStorage("tonic") private var tonic = PitchClass.c
     @AppStorage("mode") private var mode = ScaleMode.major
@@ -46,10 +46,10 @@ struct SequencerView: View {
         }
     }
 
-    /// 4 x 4 cells, read by VoiceOver as one element.
+    /// 2 x 4 cells, read by VoiceOver as one element.
     private var grid: some View {
         Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-            ForEach(0..<4, id: \.self) { row in
+            ForEach(0..<2, id: \.self) { row in
                 GridRow {
                     ForEach(0..<4, id: \.self) { column in
                         cell(at: row * 4 + column)
