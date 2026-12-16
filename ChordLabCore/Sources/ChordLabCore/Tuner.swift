@@ -1,3 +1,4 @@
+import Accelerate
 import Foundation
 
 /// Finds the fundamental frequency of a sound (YIN with parabolic interpolation).
@@ -27,13 +28,15 @@ public struct PitchDetector: Sendable {
         // Difference function, then cumulative mean normalisation.
         var cmnd = [Float](repeating: 1, count: tauMax + 1)
         var runningSum: Float = 0
+        // d(tau) = sum x[i]^2 + sum x[i+tau]^2 - 2 sum x[i] x[i+tau]; squares via prefix sums.
+        var prefix = [Double](repeating: 0, count: count + 1)
+        for i in 0..<count { prefix[i + 1] = prefix[i] + Double(samples[i] * samples[i]) }
         samples.withUnsafeBufferPointer { s in
             for tau in 1...tauMax {
-                var d: Float = 0
-                for i in 0..<window {
-                    let diff = s[i] - s[i + tau]
-                    d += diff * diff
-                }
+                var cross: Float = 0
+                vDSP_dotpr(s.baseAddress!, 1, s.baseAddress! + tau, 1, &cross, vDSP_Length(window))
+                let squares = prefix[window] + (prefix[window + tau] - prefix[tau])
+                let d = max(Float(squares - 2 * Double(cross)), 0)
                 runningSum += d
                 cmnd[tau] = runningSum > 0 ? d * Float(tau) / runningSum : 1
             }
