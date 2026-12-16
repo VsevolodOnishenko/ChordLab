@@ -41,10 +41,13 @@ struct FretboardView: View {
         let start = (pressed.max() ?? 0) <= fretCount ? 1 : pressed.min()!
 
         return Canvas { context, size in
-            let left: CGFloat = 52
+            // × and ○ sit flush with the view's leading edge, in line with the cards below.
+            let markX: CGFloat = 6
+            let left: CGFloat = 22
             let cell = (size.width - left - 4) / CGFloat(fretCount)
-            let top: CGFloat = 10
-            let gap = (size.height - 2 * top) / 5
+            let top: CGFloat = 8
+            // Room under the strings for the first fret's number.
+            let gap = (size.height - top - 22) / 5
             func y(_ string: Int) -> CGFloat { top + CGFloat(5 - string) * gap }
 
             for fret in 0...fretCount {
@@ -63,17 +66,17 @@ struct FretboardView: View {
 
             guard let fingering else { return }
             if start > 1 {
-                context.draw(Text("\(start)").font(.callout).foregroundStyle(Color.studioText),
-                             at: CGPoint(x: 10, y: size.height / 2))
+                context.draw(Text(verbatim: "\(start)").font(.callout).foregroundStyle(Color.studioText),
+                             at: CGPoint(x: left + cell / 2, y: top + 5 * gap + 12))
             }
             for (string, fret) in fingering.frets.enumerated() {
                 switch fret {
                 case nil:
                     context.draw(Text("×").font(.body).foregroundStyle(Color.studioSecondaryText),
-                                 at: CGPoint(x: 38, y: y(string)))
+                                 at: CGPoint(x: markX, y: y(string)))
                 case 0:
                     context.draw(Text("○").font(.body).foregroundStyle(Color.studioSecondaryText),
-                                 at: CGPoint(x: 38, y: y(string)))
+                                 at: CGPoint(x: markX, y: y(string)))
                 case let fret?:
                     let center = CGPoint(x: left + (CGFloat(fret - start) + 0.5) * cell, y: y(string))
                     context.fill(Path(ellipseIn: CGRect(x: center.x - 7, y: center.y - 7, width: 14, height: 14)),
