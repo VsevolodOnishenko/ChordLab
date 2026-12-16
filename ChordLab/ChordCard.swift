@@ -48,15 +48,22 @@ struct ChordCard: View {
         }
     }
 
+    /// The selected variant if it fits the key, otherwise the triad.
+    private var shown: DiatonicChord {
+        variants.first { $0.variant == selectedVariant } ?? chord
+    }
+
     private var content: some View {
         VStack(alignment: .leading) {
             Text(chord.romanNumeral)
                 .foregroundStyle(Color.studioSecondaryText)
-            Text(chord.name)
+            Text(shown.name)
                 .font(.title)
                 .bold()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(Color.studioText)
-            Text(chord.noteNames.joined(separator: " "))
+            Text(shown.noteNames.joined(separator: " "))
                 .foregroundStyle(Color.studioSecondaryText)
             Label {
                 Text(chord.function.title)
