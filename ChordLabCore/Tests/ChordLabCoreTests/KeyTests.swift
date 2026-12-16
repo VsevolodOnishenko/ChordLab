@@ -28,6 +28,12 @@ func romanNumerals(mode: ScaleMode, expected: String) {
     #expect(chords[6].notes == [.b, .d, .f])
 }
 
+@Test func midiNotesRiseFromRoot() {
+    let chords = Key(tonic: .c, mode: .major).diatonicChords
+    #expect(chords[0].midiNotes == [60, 64, 67])
+    #expect(chords[6].midiNotes == [71, 74, 77])
+}
+
 @Test func functionsByDegree() {
     let functions = Key(tonic: .g, mode: .major).diatonicChords.map(\.function)
     #expect(functions == [.tonic, .subdominant, .tonic, .subdominant, .dominant, .tonic, .dominant])

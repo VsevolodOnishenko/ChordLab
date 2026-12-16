@@ -91,6 +91,16 @@ public struct DiatonicChord: Hashable, Identifiable, Sendable {
     /// The root note.
     public var root: PitchClass { notes[0] }
 
+    /// MIDI note numbers in close position, with the root in the octave of middle C (60).
+    public var midiNotes: [Int] {
+        var result = [60 + root.rawValue]
+        for note in notes.dropFirst() {
+            let previous = result.last!
+            result.append(previous + (note.rawValue - previous % 12 + 12) % 12)
+        }
+        return result
+    }
+
     /// The chord symbol, such as `F#m` or `D#dim`.
     public var name: String {
         switch quality {

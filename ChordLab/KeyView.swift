@@ -5,6 +5,8 @@ import SwiftUI
 struct KeyView: View {
     @AppStorage("tonic") private var tonic = PitchClass.c
     @AppStorage("mode") private var mode = ScaleMode.major
+    // Not observable: @State only keeps one player alive for the view's lifetime.
+    @State private var player = ChordPlayer()
 
     var body: some View {
         NavigationStack {
@@ -27,7 +29,12 @@ struct KeyView: View {
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
                         ForEach(Key(tonic: tonic, mode: mode).diatonicChords) { chord in
-                            ChordCard(chord: chord)
+                            Button {
+                                player.play(chord)
+                            } label: {
+                                ChordCard(chord: chord)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
