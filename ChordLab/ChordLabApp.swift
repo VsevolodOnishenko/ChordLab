@@ -9,6 +9,8 @@ struct ChordLabApp: App {
             TabView {
                 KeyView()
                     .tabItem { Label("Chords", systemImage: "pianokeys") }
+                SequencerView()
+                    .tabItem { Label("Sequencer", systemImage: "circle.grid.cross") }
                 TunerView()
                     .tabItem { Label("Tuner", systemImage: "tuningfork") }
                 SettingsView()

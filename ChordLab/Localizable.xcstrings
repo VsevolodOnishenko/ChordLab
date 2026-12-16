@@ -175,12 +175,42 @@
         }
       }
     },
+    "brighter": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "светлее"
+          }
+        }
+      }
+    },
+    "Choose a first chord": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери первый аккорд"
+          }
+        }
+      }
+    },
     "Chords": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Аккорды"
+          }
+        }
+      }
+    },
+    "Clear progression": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить прогрессию"
           }
         }
       }
@@ -195,12 +225,32 @@
         }
       }
     },
+    "darker": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "грустнее"
+          }
+        }
+      }
+    },
     "Dominant": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Напряжение"
+          }
+        }
+      }
+    },
+    "Empty": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пусто"
           }
         }
       }
@@ -415,6 +465,46 @@
         }
       }
     },
+    "Progression": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогрессия"
+          }
+        }
+      }
+    },
+    "Remove last chord": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить последний аккорд"
+          }
+        }
+      }
+    },
+    "resolution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешение"
+          }
+        }
+      }
+    },
+    "Sequencer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секвенсор"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "ru": {
@@ -451,6 +541,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Как в системе"
+          }
+        }
+      }
+    },
+    "tension": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "напряжение"
+          }
+        }
+      }
+    },
+    "The progression is full": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогрессия заполнена"
           }
         }
       }

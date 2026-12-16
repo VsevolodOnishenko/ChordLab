@@ -31,21 +31,7 @@ struct KeyView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading) {
-                    HStack {
-                        Picker("Tonic note", selection: $tonic) {
-                            ForEach(PitchClass.allCases, id: \.self) { note in
-                                // The tonic as this mode spells it: Db major, but C# minor.
-                                Text(Key(tonic: note, mode: mode).noteNames[0])
-                            }
-                        }
-
-                        Picker("Mode", selection: $mode) {
-                            ForEach(ScaleMode.allCases, id: \.self) { mode in
-                                Text(mode.title)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                    }
+                    KeyPickers()
 
                     switch instrument {
                     case .piano:
@@ -106,6 +92,30 @@ struct KeyView: View {
             } else {
                 player.play(notes: chord.midiNotes, strum: false)
             }
+        }
+    }
+}
+
+/// The tonic picker and the major/minor switch; they change the key shared by all screens.
+struct KeyPickers: View {
+    @AppStorage("tonic") private var tonic = PitchClass.c
+    @AppStorage("mode") private var mode = ScaleMode.major
+
+    var body: some View {
+        HStack {
+            Picker("Tonic note", selection: $tonic) {
+                ForEach(PitchClass.allCases, id: \.self) { note in
+                    // The tonic as this mode spells it: Db major, but C# minor.
+                    Text(Key(tonic: note, mode: mode).noteNames[0])
+                }
+            }
+
+            Picker("Mode", selection: $mode) {
+                ForEach(ScaleMode.allCases, id: \.self) { mode in
+                    Text(mode.title)
+                }
+            }
+            .pickerStyle(.segmented)
         }
     }
 }
