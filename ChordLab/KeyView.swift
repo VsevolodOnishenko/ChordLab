@@ -10,11 +10,17 @@ struct KeyView: View {
     @State private var player = ChordPlayer()
     /// The degree, not the chord, so switching keys keeps the same step selected.
     @State private var selectedDegree: Int?
+    /// `nil` shows the triad.
+    @State private var selectedVariant: ChordVariant?
 
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
         let chords = key.diatonicChords
-        let selected = chords.first { $0.degree == selectedDegree }
+        let triad = chords.first { $0.degree == selectedDegree }
+        // A variant missing from this key falls back to the triad.
+        let selected = triad.flatMap { triad in
+            key.variants(of: triad).first { $0.variant == selectedVariant } ?? triad
+        }
         let title = "\(key.noteNames[0]) \(mode.title)"
         let relativeTitle = "\(key.relative.noteNames[0]) \(key.relative.mode.title)"
 
@@ -39,18 +45,23 @@ struct KeyView: View {
 
                     KeyboardView(chord: selected)
 
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
-                        ForEach(chords) { chord in
-                            Button {
-                                select(chord)
-                            } label: {
-                                ChordCard(
-                                    chord: chord,
-                                    isSelected: chord == selected,
-                                    transition: chord == selected ? nil : selected?.transition(to: chord)
-                                )
+                    // Not lazy: all seven cards and their variant buttons exist for VoiceOver and UI tests.
+                    Grid {
+                        ForEach(Array(stride(from: 0, to: chords.count, by: 2)), id: \.self) { start in
+                            GridRow {
+                                ForEach(chords[start..<min(start + 2, chords.count)]) { chord in
+                                    ChordCard(
+                                        chord: chord,
+                                        isSelected: chord.degree == selected?.degree,
+                                        transition: chord.degree == selected?.degree ? nil : selected?.transition(to: chord),
+                                        variants: key.variants(of: chord),
+                                        selectedVariant: chord.degree == selected?.degree ? selected?.variant : nil,
+                                        onSelectCard: { select(chord) },
+                                        onSelectVariant: { select($0) }
+                                    )
+                                    .frame(maxHeight: .infinity, alignment: .top)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -61,8 +72,8 @@ struct KeyView: View {
             .toolbar {
                 let relative = key.relative
                 Button(relativeTitle) {
-                    // Both keys share chords, so keep the same chord selected, found by name.
-                    let name = selected?.name
+                    // Both keys share chords, so keep the same chord and variant, found by name.
+                    let name = triad?.name
                     tonic = relative.tonic
                     mode = relative.mode
                     selectedDegree = relative.diatonicChords.first { $0.name == name }?.degree
@@ -73,6 +84,7 @@ struct KeyView: View {
 
     private func select(_ chord: DiatonicChord) {
         selectedDegree = chord.degree
+        selectedVariant = chord.variant
         if playsChordOnTap { player.play(chord) }
     }
 }

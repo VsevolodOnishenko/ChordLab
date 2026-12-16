@@ -117,22 +117,64 @@ public struct Key: Hashable, Sendable {
         }
     }
 
+    /// The variants of a triad that lie entirely in the key: seventh, sus2, sus4, 7sus4, add9.
+    public func variants(of chord: DiatonicChord) -> [DiatonicChord] {
+        let scale = scale
+        let names = noteNames
+        let index = chord.degree - 1
+        let root = scale[index]
+        let hasPerfectFifth = chord.quality != .diminished
+        func has(_ interval: Int) -> Bool { scale.contains(root.transposed(by: interval)) }
+        func make(_ variant: ChordVariant, _ offsets: [Int]) -> DiatonicChord {
+            DiatonicChord(
+                degree: chord.degree,
+                notes: offsets.map { scale[(index + $0) % 7] },
+                noteNames: offsets.map { names[(index + $0) % 7] },
+                quality: chord.quality,
+                variant: variant
+            )
+        }
+        var result = [make(.seventh, [0, 2, 4, 6])]
+        guard hasPerfectFifth else { return result }
+        if has(2) { result.append(make(.sus2, [0, 1, 4])) }
+        if has(5) { result.append(make(.sus4, [0, 3, 4])) }
+        if has(5) && has(10) { result.append(make(.seventhSus4, [0, 3, 4, 6])) }
+        if has(2) { result.append(make(.add9, [0, 2, 4, 1])) }
+        return result
+    }
+
     private func semitones(from low: PitchClass, to high: PitchClass) -> Int {
         (high.rawValue - low.rawValue + 12) % 12
     }
 }
 
-/// A triad on one degree of a key.
+/// An extension of a triad that stays in the key.
+public enum ChordVariant: Sendable {
+    case seventh, sus2, sus4, seventhSus4, add9
+}
+
+/// A triad on one degree of a key, or one of its variants.
 public struct DiatonicChord: Hashable, Identifiable, Sendable {
     public var id: Int { degree }
 
     /// The scale degree, from 1 to 7.
     public let degree: Int
-    /// Root, third and fifth.
+    /// The notes, root first: a triad, or a variant's notes in chord order.
     public let notes: [PitchClass]
-    /// Root, third and fifth, spelled as in the key.
+    /// The notes, spelled as in the key.
     public let noteNames: [String]
+    /// The quality of the underlying triad.
     public let quality: ChordQuality
+    /// Which variant this is; `nil` for the triad.
+    public let variant: ChordVariant?
+
+    init(degree: Int, notes: [PitchClass], noteNames: [String], quality: ChordQuality, variant: ChordVariant? = nil) {
+        self.degree = degree
+        self.notes = notes
+        self.noteNames = noteNames
+        self.quality = quality
+        self.variant = variant
+    }
 
     /// The root note.
     public var root: PitchClass { notes[0] }
@@ -147,14 +189,31 @@ public struct DiatonicChord: Hashable, Identifiable, Sendable {
         return result
     }
 
-    /// The chord symbol, such as `F#m` or `Bb`.
-    public var name: String {
-        switch quality {
-        case .major: noteNames[0]
-        case .minor: noteNames[0] + "m"
-        case .diminished: noteNames[0] + "dim"
+    /// The chord symbol after the root: `""`, `m`, `dim`, `maj7`, `m7b5`, `sus2`, `madd9`…
+    public var suffix: String {
+        let minor = quality == .minor
+        switch variant {
+        case nil:
+            switch quality {
+            case .major: return ""
+            case .minor: return "m"
+            case .diminished: return "dim"
+            }
+        case .seventh:
+            switch quality {
+            case .diminished: return "m7b5"
+            case .minor: return "m7"
+            case .major: return (notes[3].rawValue - root.rawValue + 12) % 12 == 11 ? "maj7" : "7"
+            }
+        case .sus2: return "sus2"
+        case .sus4: return "sus4"
+        case .seventhSus4: return "7sus4"
+        case .add9: return minor ? "madd9" : "add9"
         }
     }
+
+    /// The chord symbol, such as `F#m`, `Bb` or `G7`.
+    public var name: String { noteNames[0] + suffix }
 
     /// The degree in Roman numerals: upper case for major, lower case for minor, `°` for diminished.
     public var romanNumeral: String {
