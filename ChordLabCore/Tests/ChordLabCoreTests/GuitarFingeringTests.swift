@@ -22,7 +22,7 @@ private func shapes(_ name: String, in key: Key) -> [String] {
 private let cMajor = Key(tonic: .c, mode: .major)
 private let eMajor = Key(tonic: .e, mode: .major)
 private let dMajor = Key(tonic: .d, mode: .major)
-private let cSharpMajor = Key(tonic: .cSharp, mode: .major)
+private let fSharpMajor = Key(tonic: .fSharp, mode: .major)
 
 // Criterion 12
 @Test("First fingering", arguments: [
@@ -41,7 +41,7 @@ private let cSharpMajor = Key(tonic: .cSharp, mode: .major)
     (eMajor, "B", "x24442"),
     (dMajor, "D", "xx0232"),
     (dMajor, "A", "x02220"),
-    (cSharpMajor, "F#", "244322"),
+    (fSharpMajor, "F#", "244322"),
 ])
 func firstFingering(key: Key, name: String, expected: String) {
     #expect(shapes(name, in: key).first == expected)
