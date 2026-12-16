@@ -15,7 +15,7 @@ public enum PitchClass: Int, CaseIterable, Sendable {
 }
 
 /// Major or natural minor.
-public enum ScaleMode: Sendable {
+public enum ScaleMode: String, CaseIterable, Sendable {
     case major, minor
 
     /// Semitone steps between neighbouring scale notes.
@@ -79,7 +79,9 @@ public struct Key: Hashable, Sendable {
 }
 
 /// A triad on one degree of a key.
-public struct DiatonicChord: Hashable, Sendable {
+public struct DiatonicChord: Hashable, Identifiable, Sendable {
+    public var id: Int { degree }
+
     /// The scale degree, from 1 to 7.
     public let degree: Int
     /// Root, third and fifth.
