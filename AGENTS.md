@@ -11,6 +11,19 @@
 - В конце перечисли изменённые файлы и как проверял.
 - Никаких destructive-команд.
 
+## Проверка
+Команды запускай из корня репозитория.
+
+- Изменил `ChordLabCore/`: прогони тесты.
+  ```bash
+  swift test --package-path ChordLabCore
+  ```
+- Изменил `ChordLab/` или Xcode-проект: собери приложение. Сборка прошла, если код выхода 0 и в выводе нет строк с `error:` и `warning:`. Строку `IDERunDestination: Supported platforms ... is empty` xcodebuild печатает всегда, её пропускай.
+  ```bash
+  xcodebuild -project ChordLab.xcodeproj -scheme ChordLab -destination 'generic/platform=iOS Simulator' -quiet build
+  ```
+- Изменил экран: запусти приложение в симуляторе iPhone и посмотри на результат. Звук на слух проверяет пользователь.
+
 ## Skills
 Skills лежат в `.agents/skills/<имя>/`. Перед задачей, которая подходит под skill, прочитай его SKILL.md.
 
