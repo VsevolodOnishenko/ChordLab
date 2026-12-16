@@ -148,3 +148,13 @@ func detectsSine(frequency: Double) throws {
     let detector = PitchDetector(sampleRate: sampleRate)
     #expect(detector.frequency(of: noise) == nil)
 }
+
+@Test("Pitch above 2000 Hz has no pitch", arguments: [
+    (2500.0, [1.0]),
+    (3000.0, [1.0]),
+    (2100.0, [0.3, 1.0, 0.6]),
+])
+func pitchAboveRangeIsNil(frequency: Double, amplitudes: [Double]) {
+    let detector = PitchDetector(sampleRate: sampleRate)
+    #expect(detector.frequency(of: tone(frequency, amplitudes: amplitudes)) == nil)
+}
