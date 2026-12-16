@@ -7,6 +7,11 @@ struct SequencerView: View {
     @AppStorage("mode") private var mode = ScaleMode.major
     @AppStorage("instrument") private var instrument = Instrument.piano
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
+    @AppStorage("tempo") private var tempo = 90
+    @AppStorage("metronome") private var metronome = true
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var playbackTask: Task<Void, Never>?
+    @State private var playingIndex: Int?
     @State private var player = ChordPlayer()
     @State private var progression = Progression(key: Key(tonic: .c, mode: .major))
 
@@ -19,6 +24,7 @@ struct SequencerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     KeyPickers()
                     grid
+                    controls
                     ChordCircleView(
                         chords: key.diatonicChords,
                         last: progression.chords.last,
@@ -33,6 +39,9 @@ struct SequencerView: View {
             .background(Color.studioBackground)
             .navigationTitle("\(key.noteNames[0]) \(mode.title)")
             .onChange(of: key, initial: true) { progression.changeKey(to: key) }
+            .onChange(of: progression.chords.isEmpty) { _, isEmpty in if isEmpty { stop() } }
+            .onChange(of: scenePhase) { _, phase in if phase != .active { stop() } }
+            .onDisappear(perform: stop)
             .toolbar {
                 Button { progression.removeLast() } label: {
                     Label("Remove last chord", systemImage: "delete.backward")
@@ -62,24 +71,89 @@ struct SequencerView: View {
         .accessibilityValue(progression.chords.isEmpty ? String(localized: "Empty") : progression.chords.map(\.name).joined(separator: " "))
     }
 
+    private var controls: some View {
+        HStack {
+            Button(action: togglePlayback) {
+                Label(playbackTask == nil ? "Play" : "Stop", systemImage: playbackTask == nil ? "play.fill" : "stop.fill")
+                    .labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44)
+            }
+            .disabled(progression.chords.isEmpty)
+            Text("\(tempo) BPM")
+                .monospacedDigit()
+                .accessibilityHidden(true)
+            Stepper("Tempo", value: $tempo, in: 40...200, step: 5)
+                .labelsHidden()
+                .accessibilityValue("\(tempo) BPM")
+            Toggle(isOn: $metronome) {
+                Label("Metronome", systemImage: "metronome")
+                    .labelStyle(.iconOnly)
+            }
+            .toggleStyle(.button)
+            .frame(height: 44)
+        }
+        .frame(height: 44)
+    }
+
+    private func togglePlayback() {
+        if playbackTask == nil { play() } else { stop() }
+    }
+
+    /// Plays the progression in a loop, one 4-beat bar per chord. Tempo, metronome and chords are re-read every beat or bar.
+    private func play() {
+        guard !progression.chords.isEmpty else { return }
+        let player = player
+        playbackTask = Task {
+            let clock = ContinuousClock()
+            var deadline = clock.now
+            var index = 0
+            while !Task.isCancelled, !progression.chords.isEmpty {
+                if index >= progression.chords.count { index = 0 }
+                let chord = progression.chords[index]
+                playingIndex = index
+                if instrument == .guitar, let first = chord.guitarFingerings.first {
+                    player.hold(notes: first.midiNotes, strum: true)
+                } else {
+                    player.hold(notes: chord.midiNotes, strum: false)
+                }
+                for beat in 0..<4 {
+                    if metronome { player.click(accent: beat == 0) }
+                    deadline += .seconds(60.0 / Double(tempo))
+                    try? await clock.sleep(until: deadline)
+                    if Task.isCancelled { return }
+                }
+                player.release()
+                index += 1
+            }
+        }
+    }
+
+    private func stop() {
+        playbackTask?.cancel()
+        playbackTask = nil
+        playingIndex = nil
+        player.release()
+    }
+
     @ViewBuilder
     private func cell(at index: Int) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10)
         if index < progression.chords.count {
             let chord = progression.chords[index]
             let isLast = index == progression.chords.count - 1
+            let isPlaying = index == playingIndex
             VStack {
                 Text(chord.name)
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .foregroundStyle(Color.studioText)
+                    .foregroundStyle(isPlaying ? Color.studioBackground : .studioText)
                 Text(chord.romanNumeral)
                     .font(.caption)
-                    .foregroundStyle(Color.studioSecondaryText)
+                    .foregroundStyle(isPlaying ? Color.studioBackground : .studioSecondaryText)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color.studioCard, in: shape)
+            .background(isPlaying ? Color.studioAccent : .studioCard, in: shape)
             .overlay { shape.stroke(isLast ? Color.studioAccent : .studioLine, lineWidth: isLast ? 3 : 0.5) }
         } else {
             shape
