@@ -1,0 +1,119 @@
+/// One of the 12 pitch classes, counted in semitones from C.
+public enum PitchClass: Int, CaseIterable, Sendable {
+    case c, cSharp, d, dSharp, e, f, fSharp, g, gSharp, a, aSharp, b
+
+    /// The note name, spelled with sharps.
+    // shortcut: always sharps, so F major shows A# instead of Bb; add flat spelling when keys need it.
+    public var name: String {
+        ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][rawValue]
+    }
+
+    /// The pitch class the given number of semitones above this one.
+    public func transposed(by semitones: Int) -> PitchClass {
+        PitchClass(rawValue: (rawValue + semitones % 12 + 12) % 12)!
+    }
+}
+
+/// Major or natural minor.
+public enum ScaleMode: Sendable {
+    case major, minor
+
+    /// Semitone steps between neighbouring scale notes.
+    var steps: [Int] {
+        switch self {
+        case .major: [2, 2, 1, 2, 2, 2, 1]
+        case .minor: [2, 1, 2, 2, 1, 2, 2]
+        }
+    }
+}
+
+/// The role a chord plays in a key: home, walk away, or tension.
+public enum HarmonicFunction: Sendable {
+    case tonic, subdominant, dominant
+}
+
+/// The quality of a triad.
+public enum ChordQuality: Sendable {
+    case major, minor, diminished
+}
+
+/// A tonic and a mode, such as E minor.
+public struct Key: Hashable, Sendable {
+    public var tonic: PitchClass
+    public var mode: ScaleMode
+
+    /// Creates a key from its tonic and mode.
+    public init(tonic: PitchClass, mode: ScaleMode) {
+        self.tonic = tonic
+        self.mode = mode
+    }
+
+    /// The seven notes of the scale, starting from the tonic.
+    public var scale: [PitchClass] {
+        var notes = [tonic]
+        for step in mode.steps.dropLast() {
+            notes.append(notes.last!.transposed(by: step))
+        }
+        return notes
+    }
+
+    /// The seven triads built on the scale notes, in degree order.
+    public var diatonicChords: [DiatonicChord] {
+        let scale = scale
+        return (0..<7).map { index in
+            let root = scale[index]
+            let third = scale[(index + 2) % 7]
+            let fifth = scale[(index + 4) % 7]
+            let quality: ChordQuality = switch (semitones(from: root, to: third), semitones(from: root, to: fifth)) {
+            case (4, _): .major
+            case (3, 7): .minor
+            default: .diminished
+            }
+            return DiatonicChord(degree: index + 1, notes: [root, third, fifth], quality: quality)
+        }
+    }
+
+    private func semitones(from low: PitchClass, to high: PitchClass) -> Int {
+        (high.rawValue - low.rawValue + 12) % 12
+    }
+}
+
+/// A triad on one degree of a key.
+public struct DiatonicChord: Hashable, Sendable {
+    /// The scale degree, from 1 to 7.
+    public let degree: Int
+    /// Root, third and fifth.
+    public let notes: [PitchClass]
+    public let quality: ChordQuality
+
+    /// The root note.
+    public var root: PitchClass { notes[0] }
+
+    /// The chord symbol, such as `F#m` or `D#dim`.
+    public var name: String {
+        switch quality {
+        case .major: root.name
+        case .minor: root.name + "m"
+        case .diminished: root.name + "dim"
+        }
+    }
+
+    /// The degree in Roman numerals: upper case for major, lower case for minor, `°` for diminished.
+    public var romanNumeral: String {
+        let numeral = ["I", "II", "III", "IV", "V", "VI", "VII"][degree - 1]
+        switch quality {
+        case .major: return numeral
+        case .minor: return numeral.lowercased()
+        case .diminished: return numeral.lowercased() + "°"
+        }
+    }
+
+    /// The chord's role, by degree: I, iii, vi are home; ii, IV walk away; V, vii° build tension.
+    public var function: HarmonicFunction {
+        switch degree {
+        case 1, 3, 6: .tonic
+        case 2, 4: .subdominant
+        default: .dominant
+        }
+    }
+}
