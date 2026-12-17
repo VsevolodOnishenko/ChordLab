@@ -23,6 +23,7 @@
   xcodebuild -project ChordLab.xcodeproj -scheme ChordLab -destination 'generic/platform=iOS Simulator' -quiet build
   ```
 - Изменил экран: запусти приложение в симуляторе iPhone и посмотри на результат. Звук на слух проверяет пользователь.
+- UI-тесты гоняет GitHub Actions (`.github/workflows/check.yml`, тот же `scripts/check.sh --ui`) при пуше. Локально UI-тесты — только нужный класс (`-only-testing:ChordLabUITests/<Класс>`). Ветку перед вливанием пушь в `origin` и дождись зелёного прогона; `main` пушь только после того, как пользователь согласовал вливание.
 
 ## Skills
 Skills лежат в `.agents/skills/<имя>/`. Перед задачей, которая подходит под skill, прочитай его SKILL.md.
