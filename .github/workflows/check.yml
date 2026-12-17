@@ -1,0 +1,21 @@
+# Тесты ядра, сборка и UI-тесты в облаке при каждом пуше — тот же scripts/check.sh --ui, что и локально.
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    # Образ и версию Xcode сверить с первым прогоном: локально Xcode 26.3 и симулятор iPhone 17.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+      - name: Check
+        run: scripts/check.sh --ui
