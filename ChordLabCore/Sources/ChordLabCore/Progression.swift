@@ -94,3 +94,45 @@ public struct Progression: Hashable, Sendable {
         return .darker
     }
 }
+
+extension Progression: Codable {
+    private struct Entry: Codable {
+        var degree: Int
+        var variant: ChordVariant?
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case key, chords
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let key = try container.decode(Key.self, forKey: .key)
+        let entries = try container.decode([Entry].self, forKey: .chords)
+        guard entries.count <= Self.maxLength else {
+            throw DecodingError.dataCorruptedError(forKey: .chords, in: container, debugDescription: "Too many chords")
+        }
+        let triads = key.diatonicChords
+        self.init(key: key)
+        for entry in entries {
+            guard (1...7).contains(entry.degree) else {
+                throw DecodingError.dataCorruptedError(forKey: .chords, in: container, debugDescription: "Bad degree")
+            }
+            let triad = triads[entry.degree - 1]
+            guard let variant = entry.variant else {
+                chords.append(triad)
+                continue
+            }
+            guard let chord = key.variants(of: triad).first(where: { $0.variant == variant }) else {
+                throw DecodingError.dataCorruptedError(forKey: .chords, in: container, debugDescription: "Variant not in key")
+            }
+            chords.append(chord)
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(key, forKey: .key)
+        try container.encode(chords.map { Entry(degree: $0.degree, variant: $0.variant) }, forKey: .chords)
+    }
+}

@@ -1,5 +1,5 @@
 /// One of the 12 pitch classes, counted in semitones from C.
-public enum PitchClass: Int, CaseIterable, Sendable {
+public enum PitchClass: Int, CaseIterable, Codable, Sendable {
     case c, cSharp, d, dSharp, e, f, fSharp, g, gSharp, a, aSharp, b
 
     /// The pitch class the given number of semitones above this one.
@@ -9,7 +9,7 @@ public enum PitchClass: Int, CaseIterable, Sendable {
 }
 
 /// Major or natural minor.
-public enum ScaleMode: String, CaseIterable, Sendable {
+public enum ScaleMode: String, CaseIterable, Codable, Sendable {
     case major, minor
 
     /// Semitone steps between neighbouring scale notes.
@@ -42,7 +42,7 @@ public enum ChordQuality: Sendable {
 }
 
 /// A tonic and a mode, such as E minor.
-public struct Key: Hashable, Sendable {
+public struct Key: Hashable, Codable, Sendable {
     public var tonic: PitchClass
     public var mode: ScaleMode
 
@@ -149,7 +149,7 @@ public struct Key: Hashable, Sendable {
 }
 
 /// An extension of a triad that stays in the key.
-public enum ChordVariant: Sendable {
+public enum ChordVariant: String, Codable, Sendable {
     case seventh, sus2, sus4, seventhSus4, add9
 }
 
