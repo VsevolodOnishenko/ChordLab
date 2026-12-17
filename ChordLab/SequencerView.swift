@@ -13,7 +13,12 @@ struct SequencerView: View {
     @State private var playbackTask: Task<Void, Never>?
     @State private var playingIndex: Int?
     @State private var player = ChordPlayer()
-    @State private var progression = Progression(key: Key(tonic: .c, mode: .major))
+    @State private var progression = ProgressionStorage.load(Progression.self, key: ProgressionStorage.currentKey)
+        ?? Progression(key: Key(tonic: .c, mode: .major))
+    @State private var saved = SavedProgressions()
+    @State private var showsList = false
+    @State private var showsSaveAlert = false
+    @State private var saveName = ""
 
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
@@ -41,17 +46,45 @@ struct SequencerView: View {
             .onChange(of: key, initial: true) { progression.changeKey(to: key) }
             .onChange(of: progression.chords.isEmpty) { _, isEmpty in if isEmpty { stop() } }
             .onChange(of: scenePhase) { _, phase in if phase != .active { stop() } }
+            .onChange(of: progression) { _, new in ProgressionStorage.save(new, key: ProgressionStorage.currentKey) }
             .onDisappear(perform: stop)
-            .toolbar {
-                Button { progression.removeLast() } label: {
-                    Label("Remove last chord", systemImage: "delete.backward")
-                }
-                .disabled(progression.chords.isEmpty)
-                Button { progression.removeAll() } label: {
-                    Label("Clear progression", systemImage: "trash")
-                }
-                .disabled(progression.chords.isEmpty)
+            .sheet(isPresented: $showsList) {
+                SavedProgressionsView(saved: saved, onSelect: load)
             }
+            .alert("Save progression", isPresented: $showsSaveAlert) {
+                TextField("Name", text: $saveName)
+                Button("Save", action: save)
+                Button("Cancel", role: .cancel) {}
+            }
+            .toolbar { toolbarContent }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button { showsList = true } label: {
+                Label("Saved progressions", systemImage: "list.bullet")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                saveName = chordNames
+                showsSaveAlert = true
+            } label: {
+                Label("Save progression", systemImage: "square.and.arrow.down")
+            }
+            .disabled(progression.chords.isEmpty)
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { progression.removeLast() } label: {
+                Label("Remove last chord", systemImage: "delete.backward")
+            }
+            .disabled(progression.chords.isEmpty)
+            Button { progression.removeAll() } label: {
+                Label("Clear progression", systemImage: "trash")
+            }
+            .disabled(progression.chords.isEmpty)
         }
     }
 
@@ -93,6 +126,23 @@ struct SequencerView: View {
             .frame(height: 44)
         }
         .frame(height: 44)
+    }
+
+    private var chordNames: String {
+        progression.chords.map(\.name).joined(separator: " ")
+    }
+
+    private func save() {
+        let trimmed = saveName.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.items.insert(SavedProgression(name: trimmed.isEmpty ? chordNames : trimmed, progression: progression), at: 0)
+    }
+
+    private func load(_ item: SavedProgression) {
+        stop()
+        tonic = item.progression.key.tonic
+        mode = item.progression.key.mode
+        progression = item.progression
+        showsList = false
     }
 
     private func togglePlayback() {

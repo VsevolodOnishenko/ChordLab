@@ -4,6 +4,10 @@ import SwiftUI
 struct ChordLabApp: App {
     @AppStorage("theme") private var theme = AppTheme.system
 
+    init() {
+        ProgressionStorage.resetIfRequested()
+    }
+
     var body: some Scene {
         WindowGroup {
             TabView {
