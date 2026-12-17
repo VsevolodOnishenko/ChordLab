@@ -28,24 +28,30 @@ struct SequencerView: View {
         let suggestions = progression.suggestions(at: selectedIndex ?? progression.chords.count)
 
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    KeyPickers()
-                    grid
-                    controls
-                    ChordCircleView(
-                        chords: key.diatonicChords,
-                        last: selectedIndex.map { $0 > 0 ? progression.chords[$0 - 1] : nil } ?? progression.chords.last,
-                        suggestions: suggestions,
-                        isEnabled: selectedIndex != nil || !progression.isFull,
-                        onSelect: choose
-                    )
-                    hints(suggestions)
+            VStack(spacing: 0) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            pinned
+                            scrolling(key, suggestions)
+                        }
+                        .padding()
+                    }
+                } else {
+                    pinned
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(alignment: .bottom) { Color.studioLine.frame(height: 0.5) }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) { scrolling(key, suggestions) }
+                            .padding()
+                    }
                 }
-                .padding()
             }
             .background(Color.studioBackground)
             .navigationTitle("\(key.noteNames[0]) \(mode.title)")
+            .navigationBarTitleDisplayMode(.inline)
             .onChange(of: key, initial: true) { progression.changeKey(to: key) }
             .onChange(of: progression.chords.isEmpty) { _, isEmpty in if isEmpty { stop() } }
             .onChange(of: scenePhase) { _, phase in if phase != .active { stop() } }
@@ -62,6 +68,26 @@ struct SequencerView: View {
             }
             .toolbar { toolbarContent }
         }
+    }
+
+    private var pinned: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            KeyPickers()
+            grid
+            controls
+        }
+    }
+
+    @ViewBuilder
+    private func scrolling(_ key: Key, _ suggestions: [ChordSuggestion]) -> some View {
+        ChordCircleView(
+            chords: key.diatonicChords,
+            last: selectedIndex.map { $0 > 0 ? progression.chords[$0 - 1] : nil } ?? progression.chords.last,
+            suggestions: suggestions,
+            isEnabled: selectedIndex != nil || !progression.isFull,
+            onSelect: choose
+        )
+        hints(suggestions)
     }
 
     @ToolbarContentBuilder

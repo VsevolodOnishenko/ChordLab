@@ -58,16 +58,14 @@ final class SequencerLayoutUITests: ChordLabUITestCase {
         cell(2, "G").tap()
         XCTAssertTrue(app.staticTexts["Replace G"].waitForExistence(timeout: 3))
 
-        // Suggestions come from the previous chord, C. Take any row that is not G itself.
-        let row = app.buttons.matching(NSPredicate(
-            format: "label MATCHES %@ AND NOT label BEGINSWITH 'G, '", "^[A-G][#b]?[a-z0-9°]*, [a-z ]+$"
-        )).firstMatch
+        // Suggestions come from the previous chord, C.
+        let row = app.buttons.matching(NSPredicate(format: "label == 'F, brighter'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
         for _ in 0..<3 where !row.isHittable { scrollDown(times: 1) }
         row.tap()
 
         XCTAssertFalse(app.staticTexts["Replace G"].exists)
-        XCTAssertNotEqual(grid.value as? String, "C G Am")
+        XCTAssertEqual(grid.value as? String, "C F Am")
         XCTAssertTrue(grid.isHittable)
     }
 
