@@ -20,6 +20,8 @@ struct ChordCard: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
 
+            Spacer(minLength: 12)
+
             // Variants are separate buttons so VoiceOver reads each full name.
             WrappingRow(spacing: 6) {
                 ForEach(variants, id: \.variant) { variant in
@@ -40,6 +42,7 @@ struct ChordCard: View {
             }
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.studioCard, in: .rect(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
@@ -86,6 +89,37 @@ struct ChordCard: View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Two columns of cards, all as tall as the tallest one.
+///
+/// Unlike `Grid`, rows match each other too, so every card has the same size whatever it shows.
+struct CardGrid: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 0
+        let rows = (subviews.count + 1) / 2
+        let height = CGFloat(rows) * cellHeight(width: width, subviews: subviews) + CGFloat(max(rows - 1, 0)) * spacing
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let cellWidth = columnWidth(bounds.width)
+        let cellHeight = cellHeight(width: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            let x = bounds.minX + CGFloat(index % 2) * (cellWidth + spacing)
+            let y = bounds.minY + CGFloat(index / 2) * (cellHeight + spacing)
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: cellWidth, height: cellHeight))
+        }
+    }
+
+    private func columnWidth(_ width: CGFloat) -> CGFloat { (width - spacing) / 2 }
+
+    private func cellHeight(width: CGFloat, subviews: Subviews) -> CGFloat {
+        let proposal = ProposedViewSize(width: columnWidth(width), height: nil)
+        return subviews.map { $0.sizeThatFits(proposal).height }.max() ?? 0
     }
 }
 

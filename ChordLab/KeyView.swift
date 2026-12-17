@@ -44,22 +44,17 @@ struct KeyView: View {
                     }
 
                     // Not lazy: all seven cards and their variant buttons exist for VoiceOver and UI tests.
-                    Grid {
-                        ForEach(Array(stride(from: 0, to: chords.count, by: 2)), id: \.self) { start in
-                            GridRow {
-                                ForEach(chords[start..<min(start + 2, chords.count)]) { chord in
-                                    ChordCard(
-                                        chord: chord,
-                                        isSelected: chord.degree == selected?.degree,
-                                        transition: chord.degree == selected?.degree ? nil : selected?.transition(to: chord),
-                                        variants: key.variants(of: chord),
-                                        selectedVariant: chord.degree == selected?.degree ? selected?.variant : nil,
-                                        onSelectCard: { select(chord) },
-                                        onSelectVariant: { select($0) }
-                                    )
-                                    .frame(maxHeight: .infinity, alignment: .top)
-                                }
-                            }
+                    CardGrid(spacing: 8) {
+                        ForEach(chords) { chord in
+                            ChordCard(
+                                chord: chord,
+                                isSelected: chord.degree == selected?.degree,
+                                transition: chord.degree == selected?.degree ? nil : selected?.transition(to: chord),
+                                variants: key.variants(of: chord),
+                                selectedVariant: chord.degree == selected?.degree ? selected?.variant : nil,
+                                onSelectCard: { select(chord) },
+                                onSelectVariant: { select($0) }
+                            )
                         }
                     }
                 }
