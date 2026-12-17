@@ -15,6 +15,8 @@ struct KeyView: View {
     @State private var selectedVariant: ChordVariant?
     /// Which of the chord's guitar fingerings is shown.
     @State private var fingeringIndex = 0
+    @State private var showsLegend = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
@@ -43,8 +45,13 @@ struct KeyView: View {
                         }
                     }
 
+                    if selected == nil {
+                        Text("Tap a chord to hear it and see where it can go")
+                            .foregroundStyle(Color.studioSecondaryText)
+                    }
+
                     // Not lazy: all seven cards and their variant buttons exist for VoiceOver and UI tests.
-                    CardGrid(spacing: 8) {
+                    CardGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: 8) {
                         ForEach(chords) { chord in
                             ChordCard(
                                 chord: chord,
@@ -64,14 +71,18 @@ struct KeyView: View {
             .navigationTitle(title)
             // Also covers key changes, which can change the selected chord.
             .onChange(of: selected) { fingeringIndex = 0 }
+            .sheet(isPresented: $showsLegend) { LegendView() }
             .toolbar {
-                let relative = key.relative
-                Button(relativeTitle) {
-                    // Both keys share chords, so keep the same chord and variant, found by name.
-                    let name = triad?.name
-                    tonic = relative.tonic
-                    mode = relative.mode
-                    selectedDegree = relative.diatonicChords.first { $0.name == name }?.degree
+                ToolbarItem(placement: .topBarLeading) { LegendButton(isPresented: $showsLegend) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    let relative = key.relative
+                    Button(relativeTitle) {
+                        // Both keys share chords, so keep the same chord and variant, found by name.
+                        let name = triad?.name
+                        tonic = relative.tonic
+                        mode = relative.mode
+                        selectedDegree = relative.diatonicChords.first { $0.name == name }?.degree
+                    }
                 }
             }
         }

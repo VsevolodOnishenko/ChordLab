@@ -17,6 +17,8 @@ struct SequencerView: View {
         ?? Progression(key: Key(tonic: .c, mode: .major))
     @State private var saved = SavedProgressions()
     @State private var showsList = false
+    @State private var showsLegend = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsSaveAlert = false
     @State private var saveName = ""
 
@@ -51,6 +53,7 @@ struct SequencerView: View {
             .sheet(isPresented: $showsList) {
                 SavedProgressionsView(saved: saved, onSelect: load)
             }
+            .sheet(isPresented: $showsLegend) { LegendView() }
             .alert("Save progression", isPresented: $showsSaveAlert) {
                 TextField("Name", text: $saveName)
                 Button("Save", action: save)
@@ -67,12 +70,13 @@ struct SequencerView: View {
                 Label("Saved progressions", systemImage: "list.bullet")
             }
         }
+        ToolbarItem(placement: .topBarLeading) { LegendButton(isPresented: $showsLegend) }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 saveName = chordNames
                 showsSaveAlert = true
             } label: {
-                Label("Save progression", systemImage: "square.and.arrow.down")
+                Label("Save progression", systemImage: "bookmark")
             }
             .disabled(progression.chords.isEmpty)
         }
@@ -105,27 +109,37 @@ struct SequencerView: View {
     }
 
     private var controls: some View {
-        HStack {
-            Button(action: togglePlayback) {
-                Label(playbackTask == nil ? "Play" : "Stop", systemImage: playbackTask == nil ? "play.fill" : "stop.fill")
-                    .labelStyle(.iconOnly)
-                    .frame(width: 44, height: 44)
+        // Large text splits the row in two so "90 BPM" is never cut off.
+        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
+            HStack {
+                Button(action: togglePlayback) {
+                    Label(playbackTask == nil ? "Play" : "Stop", systemImage: playbackTask == nil ? "play.fill" : "stop.fill")
+                        .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                }
+                .disabled(progression.chords.isEmpty)
+                if !dynamicTypeSize.isAccessibilitySize { tempoControls }
+                Toggle(isOn: $metronome) {
+                    Label("Metronome", systemImage: "metronome")
+                        .labelStyle(.iconOnly)
+                }
+                .toggleStyle(MetronomeToggleStyle())
             }
-            .disabled(progression.chords.isEmpty)
+            if dynamicTypeSize.isAccessibilitySize { tempoControls }
+        }
+        .frame(minHeight: 44)
+    }
+
+    private var tempoControls: some View {
+        HStack {
             Text("\(tempo) BPM")
                 .monospacedDigit()
                 .accessibilityHidden(true)
             Stepper("Tempo", value: $tempo, in: 40...200, step: 5)
                 .labelsHidden()
                 .accessibilityValue("\(tempo) BPM")
-            Toggle(isOn: $metronome) {
-                Label("Metronome", systemImage: "metronome")
-                    .labelStyle(.iconOnly)
-            }
-            .toggleStyle(.button)
-            .frame(height: 44)
         }
-        .frame(height: 44)
     }
 
     private var chordNames: String {
@@ -263,4 +277,19 @@ struct SequencerView: View {
 
 #Preview {
     SequencerView()
+}
+
+/// A 44 x 44 button that looks on or off at a glance.
+private struct MetronomeToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            Image(systemName: configuration.isOn ? "metronome.fill" : "metronome")
+                .foregroundStyle(configuration.isOn ? Color.studioBackground : .studioSecondaryText)
+                .frame(width: 44, height: 44)
+                .background(configuration.isOn ? Color.studioAccent : .studioCard, in: .capsule)
+                .overlay { if !configuration.isOn { Capsule().stroke(Color.studioLine, lineWidth: 0.5) } }
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
 }

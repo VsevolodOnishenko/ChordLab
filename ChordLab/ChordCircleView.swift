@@ -9,7 +9,9 @@ struct ChordCircleView: View {
     let isEnabled: Bool
     let onSelect: (DiatonicChord) -> Void
 
-    private let buttonSize: CGFloat = 48
+    /// Grows with Dynamic Type; the ring grows with it.
+    @ScaledMetric(relativeTo: .subheadline) private var scaledButtonSize: CGFloat = 48
+    @ScaledMetric(relativeTo: .subheadline) private var maxSide: CGFloat = 270
 
     private func point(of chord: DiatonicChord, center: CGPoint, radius: CGFloat) -> CGPoint {
         let angle = Double(chord.degree - 1) / Double(chords.count) * 2 * .pi - .pi / 2
@@ -19,6 +21,8 @@ struct ChordCircleView: View {
     var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
+            // Capped so neighbouring circles never overlap.
+            let buttonSize = min(scaledButtonSize, side * 0.29)
             let radius = (side - buttonSize) / 2
             let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
             ZStack {
@@ -26,7 +30,7 @@ struct ChordCircleView: View {
                     ForEach(suggestions, id: \.chord) { suggestion in
                         if let strength = suggestion.strength {
                             Arrow(from: point(of: last, center: center, radius: radius), to: point(of: suggestion.chord, center: center, radius: radius), inset: buttonSize / 2 + 2)
-                                .stroke(strength.color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                                .stroke(strength.color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: strength == .weak ? [4, 4] : []))
                                 .opacity(0.8)
                         }
                     }
@@ -52,7 +56,7 @@ struct ChordCircleView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 270)
+        .frame(maxWidth: maxSide)
         .frame(maxWidth: .infinity)
     }
 }

@@ -92,15 +92,16 @@ struct ChordCard: View {
     }
 }
 
-/// Two columns of cards, all as tall as the tallest one.
+/// Cards in `columns` columns, all as tall as the tallest one.
 ///
 /// Unlike `Grid`, rows match each other too, so every card has the same size whatever it shows.
 struct CardGrid: Layout {
+    let columns: Int
     let spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 0
-        let rows = (subviews.count + 1) / 2
+        let rows = (subviews.count + columns - 1) / columns
         let height = CGFloat(rows) * cellHeight(width: width, subviews: subviews) + CGFloat(max(rows - 1, 0)) * spacing
         return CGSize(width: width, height: height)
     }
@@ -109,13 +110,13 @@ struct CardGrid: Layout {
         let cellWidth = columnWidth(bounds.width)
         let cellHeight = cellHeight(width: bounds.width, subviews: subviews)
         for (index, subview) in subviews.enumerated() {
-            let x = bounds.minX + CGFloat(index % 2) * (cellWidth + spacing)
-            let y = bounds.minY + CGFloat(index / 2) * (cellHeight + spacing)
+            let x = bounds.minX + CGFloat(index % columns) * (cellWidth + spacing)
+            let y = bounds.minY + CGFloat(index / columns) * (cellHeight + spacing)
             subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: cellWidth, height: cellHeight))
         }
     }
 
-    private func columnWidth(_ width: CGFloat) -> CGFloat { (width - spacing) / 2 }
+    private func columnWidth(_ width: CGFloat) -> CGFloat { (width - CGFloat(columns - 1) * spacing) / CGFloat(columns) }
 
     private func cellHeight(width: CGFloat, subviews: Subviews) -> CGFloat {
         let proposal = ProposedViewSize(width: columnWidth(width), height: nil)

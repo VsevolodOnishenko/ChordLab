@@ -661,16 +661,6 @@
         }
       }
     },
-    "Weak transition": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слабый переход"
-          }
-        }
-      }
-    },
     "Name": {
       "localizations": {
         "ru": {
@@ -747,6 +737,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет сохранённых прогрессий"
+          }
+        }
+      }
+    },
+    "Calm transition": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спокойный переход"
+          }
+        }
+      }
+    },
+    "How to read": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как читать"
+          }
+        }
+      }
+    },
+    "Tap a chord to hear it and see where it can go": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите на аккорд, чтобы услышать его и увидеть, куда можно перейти"
+          }
+        }
+      }
+    },
+    "Chord roles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Роль аккорда"
+          }
+        }
+      }
+    },
+    "Roman numerals": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Римские цифры"
+          }
+        }
+      }
+    },
+    "Transitions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переходы"
+          }
+        }
+      }
+    },
+    "Mood": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроение"
+          }
+        }
+      }
+    },
+    "Home, where the music rests.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тоника, здесь музыка отдыхает."
+          }
+        }
+      }
+    },
+    "A walk away from home.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Субдоминанта, уводит от дома."
+          }
+        }
+      }
+    },
+    "Tension that pulls back home.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доминанта, тянет вернуться домой."
+          }
+        }
+      }
+    },
+    "The step of the key. Upper case is major, lower case is minor, ° is diminished.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ступень тональности. Заглавные — мажор, строчные — минор, ° — уменьшённый."
+          }
+        }
+      }
+    },
+    "Moves the music forward.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Двигает музыку вперёд."
+          }
+        }
+      }
+    },
+    "Works, but steps back.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работает, но шаг назад."
+          }
+        }
+      }
+    },
+    "Same role, little movement; fine for a quiet change.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та же роль, движения мало; подходит для тихой смены."
+          }
+        }
+      }
+    },
+    "Brighter, darker — the colour of the next chord.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Светлее, грустнее — окраска следующего аккорда."
+          }
+        }
+      }
+    },
+    "Tension — wants to resolve.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напряжение — хочет разрешиться."
+          }
+        }
+      }
+    },
+    "Resolution — back home.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешение — возвращение домой."
           }
         }
       }

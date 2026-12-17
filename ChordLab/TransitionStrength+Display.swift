@@ -6,7 +6,7 @@ extension TransitionStrength {
         switch self {
         case .strong: String(localized: "Natural transition")
         case .possible: String(localized: "Possible transition")
-        case .weak: String(localized: "Weak transition")
+        case .weak: String(localized: "Calm transition")
         }
     }
 
@@ -15,7 +15,7 @@ extension TransitionStrength {
         switch self {
         case .strong: "checkmark.circle.fill"
         case .possible: "circle.lefthalf.filled"
-        case .weak: "xmark.circle.fill"
+        case .weak: "minus.circle.fill"
         }
     }
 
@@ -23,7 +23,7 @@ extension TransitionStrength {
         switch self {
         case .strong: .green
         case .possible: .yellow
-        case .weak: .red
+        case .weak: .studioSecondaryText
         }
     }
 }
