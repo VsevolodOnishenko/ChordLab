@@ -5,6 +5,7 @@ import XCTest
 class ChordLabUITestCase: XCTestCase {
     let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     let silent = ["-playsChordOnTap", "NO"]
+    let reset = ["-resetProgressions", "YES"]
     var app = XCUIApplication()
     var allowsMicrophonePrompt = true
     var changedKey = false
@@ -29,11 +30,12 @@ class ChordLabUITestCase: XCTestCase {
         app.resetAuthorizationStatus(for: .microphone)
     }
 
-    /// Starts a fresh process with the given launch arguments (English and silent by default).
+    /// Starts a fresh process with the given launch arguments (English, silent and
+    /// with no saved progressions by default).
     func launch(arguments: [String]? = nil) {
         if app.state != .notRunning { app.terminate() }
         app = XCUIApplication()
-        app.launchArguments = arguments ?? (english + silent)
+        app.launchArguments = arguments ?? (english + silent + reset)
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 10))
     }
