@@ -45,6 +45,18 @@ public struct Progression: Hashable, Sendable {
         chords.removeLast()
     }
 
+    /// Replaces the chord at `index`; does nothing when the index is out of range.
+    public mutating func replace(at index: Int, with chord: DiatonicChord) {
+        guard chords.indices.contains(index) else { return }
+        chords[index] = chord
+    }
+
+    /// Removes the chord at `index` and shifts the rest left; does nothing when the index is out of range.
+    public mutating func remove(at index: Int) {
+        guard chords.indices.contains(index) else { return }
+        chords.remove(at: index)
+    }
+
     /// Removes all chords.
     public mutating func removeAll() {
         chords.removeAll()
@@ -63,12 +75,16 @@ public struct Progression: Hashable, Sendable {
     }
 
     /// Triads to play next, best fit first. Empty when the progression is full.
-    public var suggestions: [ChordSuggestion] {
-        guard !isFull else { return [] }
+    public var suggestions: [ChordSuggestion] { suggestions(at: chords.count) }
+
+    /// Triads for position `index`, judged from the chord before it. Empty when `index` is out of range or past the last slot.
+    public func suggestions(at index: Int) -> [ChordSuggestion] {
+        guard (0...chords.count).contains(index), index < Self.maxLength else { return [] }
         let triads = key.diatonicChords
-        guard let last = chords.last else {
+        guard index > 0 else {
             return triads.map { ChordSuggestion(chord: $0, strength: nil, mood: nil) }
         }
+        let last = chords[index - 1]
         func rank(_ strength: TransitionStrength) -> Int {
             switch strength {
             case .strong: 0

@@ -18,13 +18,14 @@ struct SequencerView: View {
     @State private var saved = SavedProgressions()
     @State private var showsList = false
     @State private var showsLegend = false
+    @State private var selectedIndex: Int?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsSaveAlert = false
     @State private var saveName = ""
 
     var body: some View {
         let key = Key(tonic: tonic, mode: mode)
-        let suggestions = progression.suggestions
+        let suggestions = progression.suggestions(at: selectedIndex ?? progression.chords.count)
 
         NavigationStack {
             ScrollView {
@@ -34,10 +35,10 @@ struct SequencerView: View {
                     controls
                     ChordCircleView(
                         chords: key.diatonicChords,
-                        last: progression.chords.last,
+                        last: selectedIndex.map { $0 > 0 ? progression.chords[$0 - 1] : nil } ?? progression.chords.last,
                         suggestions: suggestions,
-                        isEnabled: !progression.isFull,
-                        onSelect: add
+                        isEnabled: selectedIndex != nil || !progression.isFull,
+                        onSelect: choose
                     )
                     hints(suggestions)
                 }
@@ -81,11 +82,17 @@ struct SequencerView: View {
             .disabled(progression.chords.isEmpty)
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { progression.removeLast() } label: {
+            Button {
+                selectedIndex = nil
+                progression.removeLast()
+            } label: {
                 Label("Remove last chord", systemImage: "delete.backward")
             }
             .disabled(progression.chords.isEmpty)
-            Button { progression.removeAll() } label: {
+            Button {
+                selectedIndex = nil
+                progression.removeAll()
+            } label: {
                 Label("Clear progression", systemImage: "trash")
             }
             .disabled(progression.chords.isEmpty)
@@ -103,7 +110,7 @@ struct SequencerView: View {
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Progression")
         .accessibilityValue(progression.chords.isEmpty ? String(localized: "Empty") : progression.chords.map(\.name).joined(separator: " "))
     }
@@ -156,6 +163,7 @@ struct SequencerView: View {
         tonic = item.progression.key.tonic
         mode = item.progression.key.mode
         progression = item.progression
+        selectedIndex = nil
         showsList = false
     }
 
@@ -206,19 +214,31 @@ struct SequencerView: View {
             let chord = progression.chords[index]
             let isLast = index == progression.chords.count - 1
             let isPlaying = index == playingIndex
-            VStack {
-                Text(chord.name)
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .foregroundStyle(isPlaying ? Color.studioBackground : .studioText)
-                Text(chord.romanNumeral)
-                    .font(.caption)
-                    .foregroundStyle(isPlaying ? Color.studioBackground : .studioSecondaryText)
+            let isSelected = index == selectedIndex
+            Button { selectedIndex = isSelected ? nil : index } label: {
+                VStack {
+                    Text(chord.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(isPlaying ? Color.studioBackground : .studioText)
+                    Text(chord.romanNumeral)
+                        .font(.caption)
+                        .foregroundStyle(isPlaying ? Color.studioBackground : .studioSecondaryText)
+                }
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(isPlaying ? Color.studioAccent : isSelected ? Color.studioAccent.opacity(0.2) : .studioCard, in: shape)
+                .overlay {
+                    let highlighted = isSelected || (isLast && selectedIndex == nil)
+                    shape.stroke(highlighted ? Color.studioAccent : .studioLine, lineWidth: highlighted ? 3 : 0.5)
+                }
+                .contentShape(shape)
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isPlaying ? Color.studioAccent : .studioCard, in: shape)
-            .overlay { shape.stroke(isLast ? Color.studioAccent : .studioLine, lineWidth: isLast ? 3 : 0.5) }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Chord \(index + 1), \(chord.name)")
+            .accessibilityHint("Double-tap to replace or delete")
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         } else {
             shape
                 .stroke(Color.studioLine, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
@@ -228,44 +248,68 @@ struct SequencerView: View {
 
     @ViewBuilder
     private func hints(_ suggestions: [ChordSuggestion]) -> some View {
-        if progression.isFull {
+        if let index = selectedIndex, index < progression.chords.count {
+            VStack(spacing: 8) {
+                HStack {
+                    Text("Replace \(progression.chords[index].name)")
+                        .foregroundStyle(Color.studioSecondaryText)
+                    Spacer()
+                    Button(role: .destructive) {
+                        progression.remove(at: index)
+                        selectedIndex = nil
+                    } label: {
+                        Label("Delete chord", systemImage: "trash")
+                    }
+                }
+                suggestionRows(suggestions)
+            }
+        } else if progression.isFull {
             Text("The progression is full")
                 .foregroundStyle(Color.studioSecondaryText)
         } else if progression.chords.isEmpty {
             Text("Choose a first chord")
                 .foregroundStyle(Color.studioSecondaryText)
         } else {
-            VStack(spacing: 8) {
-                ForEach(suggestions, id: \.chord) { suggestion in
-                    if let strength = suggestion.strength, let mood = suggestion.mood {
-                        Button { add(suggestion.chord) } label: {
-                            HStack {
-                                Image(systemName: strength.symbol)
-                                    .foregroundStyle(strength.color)
-                                Text(suggestion.chord.name)
-                                    .bold()
-                                    .foregroundStyle(Color.studioText)
-                                Spacer()
-                                Text(mood.title)
-                                    .foregroundStyle(Color.studioSecondaryText)
-                            }
-                            .padding()
-                            .background(Color.studioCard, in: .rect(cornerRadius: 12))
-                            .contentShape(.rect)
+            VStack(spacing: 8) { suggestionRows(suggestions) }
+        }
+    }
+
+    private func suggestionRows(_ suggestions: [ChordSuggestion]) -> some View {
+        Group {
+            ForEach(suggestions, id: \.chord) { suggestion in
+                if let strength = suggestion.strength, let mood = suggestion.mood {
+                    Button { choose(suggestion.chord) } label: {
+                        HStack {
+                            Image(systemName: strength.symbol)
+                                .foregroundStyle(strength.color)
+                            Text(suggestion.chord.name)
+                                .bold()
+                                .foregroundStyle(Color.studioText)
+                            Spacer()
+                            Text(mood.title)
+                                .foregroundStyle(Color.studioSecondaryText)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(suggestion.chord.name), \(mood.title)")
-                        .accessibilityAddTraits(.isButton)
+                        .padding()
+                        .background(Color.studioCard, in: .rect(cornerRadius: 12))
+                        .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(suggestion.chord.name), \(mood.title)")
+                    .accessibilityAddTraits(.isButton)
                 }
             }
         }
     }
 
-    private func add(_ chord: DiatonicChord) {
-        guard !progression.isFull else { return }
-        progression.append(chord)
+    private func choose(_ chord: DiatonicChord) {
+        if let index = selectedIndex {
+            progression.replace(at: index, with: chord)
+            selectedIndex = nil
+        } else {
+            guard !progression.isFull else { return }
+            progression.append(chord)
+        }
         guard playsChordOnTap else { return }
         if instrument == .guitar, let first = chord.guitarFingerings.first {
             player.play(notes: first.midiNotes, strum: true)

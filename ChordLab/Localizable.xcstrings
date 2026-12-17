@@ -910,6 +910,46 @@
           }
         }
       }
+    },
+    "Chord %lld, %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккорд %lld, %@"
+          }
+        }
+      }
+    },
+    "Replace %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить %@"
+          }
+        }
+      }
+    },
+    "Delete chord": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить аккорд"
+          }
+        }
+      }
+    },
+    "Double-tap to replace or delete": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дважды коснитесь, чтобы заменить или удалить"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
