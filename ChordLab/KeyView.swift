@@ -59,7 +59,14 @@ struct KeyView: View {
                                 transition: chord.degree == selected?.degree ? nil : selected?.transition(to: chord),
                                 variants: key.variants(of: chord),
                                 selectedVariant: chord.degree == selected?.degree ? selected?.variant : nil,
-                                onSelectCard: { select(chord) },
+                                onSelectCard: {
+                                    if chord.degree == selectedDegree, selectedVariant == nil {
+                                        selectedDegree = nil
+                                        selectedVariant = nil
+                                    } else {
+                                        select(chord)
+                                    }
+                                },
                                 onSelectVariant: { select($0) }
                             )
                         }
@@ -76,13 +83,21 @@ struct KeyView: View {
                 ToolbarItem(placement: .topBarLeading) { LegendButton(isPresented: $showsLegend) }
                 ToolbarItem(placement: .topBarTrailing) {
                     let relative = key.relative
-                    Button(relativeTitle) {
+                    Button {
                         // Both keys share chords, so keep the same chord and variant, found by name.
                         let name = triad?.name
                         tonic = relative.tonic
                         mode = relative.mode
                         selectedDegree = relative.diatonicChords.first { $0.name == name }?.degree
+                    } label: {
+                        // A toolbar shows a Label as its icon only; the title must stay visible.
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.left.arrow.right")
+                            Text(relativeTitle)
+                        }
                     }
+                    .accessibilityLabel(relativeTitle)
+                    .accessibilityHint("Switches to the relative key with the same chords")
                 }
             }
         }

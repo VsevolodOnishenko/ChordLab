@@ -38,6 +38,9 @@ struct LegendView: View {
                         Text("Tension — wants to resolve.")
                         Text("Resolution — back home.")
                     }
+                    section("Relative key") {
+                        Text("The ⇄ button switches to the relative key: the same seven chords with a different home. C major ↔ A minor.")
+                    }
                 }
                 .foregroundStyle(Color.studioText)
                 .frame(maxWidth: .infinity, alignment: .leading)

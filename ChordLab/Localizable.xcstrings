@@ -950,6 +950,36 @@
           }
         }
       }
+    },
+    "Switches to the relative key with the same chords": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переключает на параллельную тональность с теми же аккордами"
+          }
+        }
+      }
+    },
+    "Relative key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параллельная тональность"
+          }
+        }
+      }
+    },
+    "The ⇄ button switches to the relative key: the same seven chords with a different home. C major ↔ A minor.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка ⇄ переключает на параллельную тональность: те же семь аккордов, но другой дом. C мажор ↔ A минор."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

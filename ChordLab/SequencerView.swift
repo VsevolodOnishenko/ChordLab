@@ -354,6 +354,7 @@ private struct MetronomeToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             Image(systemName: configuration.isOn ? "metronome.fill" : "metronome")
+                .font(.system(size: 17))
                 .foregroundStyle(configuration.isOn ? Color.studioBackground : .studioSecondaryText)
                 .frame(width: 44, height: 44)
                 .background(configuration.isOn ? Color.studioAccent : .studioCard, in: .capsule)
