@@ -39,6 +39,7 @@ struct SettingsView: View {
     @AppStorage("instrument") private var instrument = Instrument.piano
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
     @AppStorage("referenceA4") private var referenceA4 = 440
+    @AppStorage("isPro") private var isPro = false
     @Environment(\.openURL) private var openURL
 
     /// The app's current language, named in itself: English, Русский.
@@ -75,6 +76,12 @@ struct SettingsView: View {
                     Stepper("A4: \(referenceA4) Hz", value: $referenceA4, in: 430...450)
                 }
                 .listRowBackground(Color.studioCard)
+                #if DEBUG
+                Section {
+                    Toggle("Pro (debug)", isOn: $isPro)
+                }
+                .listRowBackground(Color.studioCard)
+                #endif
                 Section {
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {

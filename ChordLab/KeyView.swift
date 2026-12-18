@@ -7,6 +7,7 @@ struct KeyView: View {
     @AppStorage("mode") private var mode = ScaleMode.major
     @AppStorage("instrument") private var instrument = Instrument.piano
     @AppStorage("playsChordOnTap") private var playsChordOnTap = true
+    @AppStorage("isPro") private var isPro = false
     // Not observable: @State only keeps one player alive for the view's lifetime.
     @State private var player = ChordPlayer()
     /// The degree, not the chord, so switching keys keeps the same step selected.
@@ -15,6 +16,9 @@ struct KeyView: View {
     @State private var selectedVariant: ChordVariant?
     /// Which of the chord's guitar fingerings is shown.
     @State private var fingeringIndex = 0
+    /// The target degree of the selected secondary dominant; never set together with `selectedDegree`.
+    @State private var selectedDominant: Int?
+    @State private var showsProSheet = false
     @State private var showsLegend = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -26,7 +30,11 @@ struct KeyView: View {
         let selected = triad.flatMap { triad in
             key.variants(of: triad).first { $0.variant == selectedVariant } ?? triad
         }
-        let fingerings = instrument == .guitar ? selected?.guitarFingerings ?? [] : []
+        let dominants = key.secondaryDominants
+        let dominant = isPro ? dominants.first { $0.target.degree == selectedDominant } : nil
+        let shownMidi = dominant?.midiNotes ?? selected?.midiNotes ?? []
+        let shownNames = dominant?.noteNames ?? selected?.noteNames ?? []
+        let fingerings = instrument == .guitar ? dominant?.guitarFingerings ?? selected?.guitarFingerings ?? [] : []
         let title = "\(key.noteNames[0]) \(mode.title)"
         let relativeTitle = "\(key.relative.noteNames[0]) \(key.relative.mode.title)"
 
@@ -37,7 +45,7 @@ struct KeyView: View {
 
                     switch instrument {
                     case .piano:
-                        KeyboardView(chord: selected)
+                        KeyboardView(midiNotes: shownMidi, noteNames: shownNames)
                     case .guitar:
                         FretboardView(fingerings: fingerings, index: fingeringIndex) { index in
                             fingeringIndex = index
@@ -66,6 +74,32 @@ struct KeyView: View {
                             )
                         }
                     }
+
+                    HStack {
+                        Text("Beyond the key")
+                            .font(.headline)
+                            .foregroundStyle(Color.studioText)
+                        Text("Pro")
+                            .font(.caption.bold())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .foregroundStyle(Color.studioBackground)
+                            .background(Color.studioAccent, in: .capsule)
+                    }
+                    .padding(.top)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+
+                    CardGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: 8) {
+                        ForEach(dominants) { item in
+                            SecondaryDominantCard(
+                                dominant: item,
+                                isSelected: dominant == item,
+                                isLocked: !isPro,
+                                action: { tap(item) }
+                            )
+                        }
+                    }
                 }
                 .padding()
             }
@@ -73,6 +107,9 @@ struct KeyView: View {
             .navigationTitle(title)
             // Also covers key changes, which can change the selected chord.
             .onChange(of: selected) { fingeringIndex = 0 }
+            .onChange(of: key) { selectedDominant = nil }
+            .onChange(of: selectedDominant) { fingeringIndex = 0 }
+            .sheet(isPresented: $showsProSheet) { ProSheet() }
             .sheet(isPresented: $showsLegend) { LegendView() }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { LegendButton(isPresented: $showsLegend) }
@@ -98,7 +135,30 @@ struct KeyView: View {
         }
     }
 
+    private func tap(_ dominant: SecondaryDominant) {
+        guard isPro else {
+            showsProSheet = true
+            return
+        }
+        if selectedDominant == dominant.target.degree {
+            selectedDominant = nil
+            return
+        }
+        selectedDominant = dominant.target.degree
+        selectedDegree = nil
+        selectedVariant = nil
+        fingeringIndex = 0
+        if playsChordOnTap {
+            if instrument == .guitar, let first = dominant.guitarFingerings.first {
+                player.play(notes: first.midiNotes, strum: true)
+            } else {
+                player.play(notes: dominant.midiNotes, strum: false)
+            }
+        }
+    }
+
     private func select(_ chord: DiatonicChord) {
+        selectedDominant = nil
         selectedDegree = chord.degree
         selectedVariant = chord.variant
         fingeringIndex = 0

@@ -18,7 +18,10 @@ public struct GuitarFingering: Hashable, Sendable {
 
 extension DiatonicChord {
     /// Up to five fingerings, the easiest first.
-    public var guitarFingerings: [GuitarFingering] {
+    public var guitarFingerings: [GuitarFingering] { Self.fingerings(notes: notes, root: root) }
+
+    /// The search behind `guitarFingerings`, shared with other chord types.
+    static func fingerings(notes: [PitchClass], root: PitchClass) -> [GuitarFingering] {
         let tuning = GuitarFingering.standardTuning
         let wanted = Set(notes.map(\.rawValue))
         let rootClass = root.rawValue

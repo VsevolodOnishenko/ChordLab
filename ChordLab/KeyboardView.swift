@@ -3,13 +3,15 @@ import SwiftUI
 
 /// Two octaves and a bit from middle C with the chord's notes highlighted.
 struct KeyboardView: View {
-    let chord: DiatonicChord?
+    /// Empty when no chord is selected.
+    let midiNotes: [Int]
+    let noteNames: [String]
 
     /// MIDI notes on the keyboard; every close-position chord and variant from `midiNotes` fits (up to 85); it ends on a white key, D.
     private let notes = 60..<87
 
     var body: some View {
-        let highlighted = Set(chord?.midiNotes ?? [])
+        let highlighted = Set(midiNotes)
 
         Canvas { context, size in
             let whiteNotes = notes.filter { !isBlack($0) }
@@ -34,7 +36,7 @@ struct KeyboardView: View {
         .frame(height: 120)
         .accessibilityElement()
         .accessibilityLabel("Keyboard")
-        .accessibilityValue(chord.map { Text($0.noteNames.joined(separator: " ")) } ?? Text("No chord selected"))
+        .accessibilityValue(noteNames.isEmpty ? Text("No chord selected") : Text(noteNames.joined(separator: " ")))
     }
 
     private func isBlack(_ note: Int) -> Bool {
@@ -43,6 +45,7 @@ struct KeyboardView: View {
 }
 
 #Preview {
-    KeyboardView(chord: Key(tonic: .e, mode: .major).diatonicChords[0])
+    let chord = Key(tonic: .e, mode: .major).diatonicChords[0]
+    KeyboardView(midiNotes: chord.midiNotes, noteNames: chord.noteNames)
         .padding()
 }

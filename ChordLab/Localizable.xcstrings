@@ -970,6 +970,66 @@
           }
         }
       }
+    },
+    "%@, %@, leads to %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, ведёт в %3$@"
+          }
+        }
+      }
+    },
+    "A dominant seventh a fifth above a chord pulls into it from outside the key: E7 → Am.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доминантсептаккорд на квинту выше аккорда тянется в него из-за пределов тональности: E7 → Am."
+          }
+        }
+      }
+    },
+    "Beyond the key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вне тональности"
+          }
+        }
+      }
+    },
+    "Chords from outside the key are part of Pro. Purchases are coming soon.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккорды вне тональности входят в Pro. Покупки скоро появятся."
+          }
+        }
+      }
+    },
+    "Pro": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        }
+      }
+    },
+    "Pro (debug)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro (отладка)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

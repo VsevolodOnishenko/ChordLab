@@ -38,6 +38,9 @@ struct LegendView: View {
                         Text("Tension — wants to resolve.")
                         Text("Resolution — back home.")
                     }
+                    section("Beyond the key") {
+                        Text("A dominant seventh a fifth above a chord pulls into it from outside the key: E7 → Am.")
+                    }
                     section("Relative key") {
                         Text("The ⇄ button switches to the relative key: the same seven chords with a different home. C major ↔ A minor.")
                     }
