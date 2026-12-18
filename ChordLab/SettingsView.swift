@@ -94,7 +94,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Language")
                 } footer: {
-                    Text("Opens ChordLab in iOS Settings.")
+                    Text("Opens Alchord in iOS Settings.")
                 }
                 .listRowBackground(Color.studioCard)
             }

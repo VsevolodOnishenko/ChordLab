@@ -455,12 +455,12 @@
         }
       }
     },
-    "Opens ChordLab in iOS Settings.": {
+    "Opens Alchord in iOS Settings.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откроется ChordLab в Настройках iOS."
+            "value": "Откроется Alchord в Настройках iOS."
           }
         }
       }

@@ -6,13 +6,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChordLab listens to your instrument to show how well it’s tuned."
+            "value": "Alchord listens to your instrument to show how well it’s tuned."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChordLab слушает инструмент, чтобы показать, насколько точно он настроен."
+            "value": "Alchord слушает инструмент, чтобы показать, насколько точно он настроен."
           }
         }
       }
