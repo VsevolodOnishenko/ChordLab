@@ -58,7 +58,7 @@ struct ProSheet: View {
 
     var body: some View {
         NavigationStack {
-            Text("Chords from outside the key are part of Pro. Purchases are coming soon.")
+            Text("Chords from outside the key and lessons are part of Pro. Purchases are coming soon.")
                 .foregroundStyle(Color.studioText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding()

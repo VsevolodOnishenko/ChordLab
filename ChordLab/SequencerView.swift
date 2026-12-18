@@ -98,6 +98,13 @@ struct SequencerView: View {
             }
         }
         ToolbarItem(placement: .topBarLeading) { LegendButton(isPresented: $showsLegend) }
+        // The key pickers already show the key; the title would only squeeze the buttons into an overflow menu.
+        ToolbarItem(placement: .principal) { Color.clear.frame(width: 0, height: 0) }
+        ToolbarItem(placement: .topBarLeading) {
+            NavigationLink { LessonListView() } label: {
+                Label("Lessons", systemImage: "graduationcap")
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 saveName = chordNames
