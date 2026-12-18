@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Единая проверка для агентов: тесты ChordLabCore и сборка приложения; с --ui ещё UI-тесты в симуляторе.
+# Единая проверка для агентов: тесты ChordLabCore и сборка приложения с UI-тестами (без запуска);
+# с --ui ещё прогон UI-тестов в симуляторе (это делает GitHub Actions).
 # Печатает только проблемы. Код выхода 0 — всё зелёное.
 set -u
 cd "${0:A:h}/.."
@@ -17,7 +18,7 @@ else
 fi
 
 xcodebuild -project ChordLab.xcodeproj -scheme ChordLab \
-  -destination 'generic/platform=iOS Simulator' -quiet build >"$log" 2>&1
+  -destination 'generic/platform=iOS Simulator' -quiet build-for-testing >"$log" 2>&1
 code=$?
 problems=$(grep -E 'error:|warning:' "$log" | grep -v 'IDERunDestination' | sort -u)
 if [[ $code -eq 0 && -z "$problems" ]]; then
