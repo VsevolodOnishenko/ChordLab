@@ -1,9 +1,18 @@
-# Тесты ядра, сборка и UI-тесты в облаке при каждом пуше — тот же scripts/check.sh --ui, что и локально.
+# Тесты ядра, сборка и UI-тесты в облаке при пуше веток — тот же scripts/check.sh --ui, что и локально.
 name: Check
 
 on:
+  # В main попадают уже проверенные на ветке коммиты (вливание fast-forward), поэтому main не гоняем.
   push:
+    branches-ignore: [main]
+    paths-ignore: ['**/*.md', '.agents/**', '.claude/**']
   pull_request:
+    paths-ignore: ['**/*.md', '.agents/**', '.claude/**']
+  workflow_dispatch:
+concurrency:
+  # Новый пуш в ту же ветку отменяет старый прогон.
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
