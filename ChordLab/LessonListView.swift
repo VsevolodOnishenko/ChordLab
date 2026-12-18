@@ -60,12 +60,12 @@ struct LessonListView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
             .opacity(isLocked ? 0.5 : 1)
+            // On the label: on the Button itself the system shows the combined inner text instead.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(lesson.chordNames), \(details)")
+            .accessibilityValue(isLocked ? Text("Pro") : Text(verbatim: ""))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(lesson.chordNames), \(details)")
-        .accessibilityValue(isLocked ? Text("Pro") : Text(verbatim: ""))
-        .accessibilityAddTraits(.isButton)
     }
 }
 

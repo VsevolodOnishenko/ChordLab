@@ -31,7 +31,8 @@ fi
 
 if [[ "${1:-}" == "--ui" ]]; then
   xcodebuild -project ChordLab.xcodeproj -scheme ChordLab \
-    -destination 'platform=iOS Simulator,name=iPhone 17' test >"$log" 2>&1
+    -destination 'platform=iOS Simulator,name=iPhone 17' \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 120 test >"$log" 2>&1
   code=$?
   problems=$(grep -E 'error:|warning:' "$log" | grep -vE 'IDERunDestination|appintentsmetadataprocessor' | sort -u)
   if [[ $code -eq 0 && -z "$problems" ]]; then

@@ -43,11 +43,12 @@ struct SecondaryDominantCard: View {
             }
             .contentShape(.rect)
             .opacity(isLocked ? 0.5 : 1)
+            // On the label, as in ChordCard: on the Button itself the system shows the combined inner text instead.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(dominant.romanNumeral), \(dominant.name), leads to \(dominant.target.name)")
+            .accessibilityValue(isLocked ? Text("Pro") : Text(verbatim: ""))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(dominant.romanNumeral), \(dominant.name), leads to \(dominant.target.name)")
-        .accessibilityValue(isLocked ? Text("Pro") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
