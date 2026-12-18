@@ -45,11 +45,6 @@ struct KeyView: View {
                         }
                     }
 
-                    if selected == nil {
-                        Text("Tap a chord to hear it and see where it can go")
-                            .foregroundStyle(Color.studioSecondaryText)
-                    }
-
                     // Not lazy: all seven cards and their variant buttons exist for VoiceOver and UI tests.
                     CardGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: 8) {
                         ForEach(chords) { chord in

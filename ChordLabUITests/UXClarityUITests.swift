@@ -23,12 +23,13 @@ final class UXClarityUITests: ChordLabUITestCase {
         XCTAssertTrue(app.navigationBars["How to read"].waitForNonExistence(timeout: 3), file: file, line: line)
     }
 
-    // Criterion 3: hint on the first screen disappears after choosing a chord
-    func testHintShownUntilChordSelected() {
+    // The chords screen has no "tap a chord" hint, before or after choosing a chord
+    func testChordsScreenHasNoHint() {
         tab("Chords").tap()
-        XCTAssertTrue(app.staticTexts[hint].waitForExistence(timeout: 3))
+        XCTAssertTrue(card("I").waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts[hint].exists)
         card("I").tap()
-        XCTAssertTrue(app.staticTexts[hint].waitForNonExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts[hint].exists)
     }
 
     // Criterion 1: weak transition is called calm

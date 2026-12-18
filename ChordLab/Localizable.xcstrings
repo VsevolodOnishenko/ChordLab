@@ -761,16 +761,6 @@
         }
       }
     },
-    "Tap a chord to hear it and see where it can go": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нажмите на аккорд, чтобы услышать его и увидеть, куда можно перейти"
-          }
-        }
-      }
-    },
     "Chord roles": {
       "localizations": {
         "ru": {
